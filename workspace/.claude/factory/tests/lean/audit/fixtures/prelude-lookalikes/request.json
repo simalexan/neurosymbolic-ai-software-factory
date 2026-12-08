@@ -1,0 +1,12 @@
+{
+  "componentModules": ["Bare"],
+  "frozenModules": ["Bare"],
+  "kitModulePrefix": "Factory",
+  "allowedAxioms": ["propext", "Classical.choice", "Quot.sound"],
+  "obligations": [
+    { "id": "neg", "theorem": "Bare.neg", "type": { "not": "Bare.P" } },
+    { "id": "both", "theorem": "Bare.both", "type": { "app": ["Bare.Both", "Bare.P"] } },
+    { "id": "anything", "theorem": "Bare.anything", "type": { "app": ["Bare.B", "Bare.P"] } }
+  ],
+  "conjunction": { "of": "Bare.Both", "parts": ["Bare.A", "Bare.B"] }
+}

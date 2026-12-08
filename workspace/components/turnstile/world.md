@@ -1,0 +1,5 @@
+- the coin slot reports a coin only if a coin was really paid, and never reports the same coin twice.
+- the arm sensor reports a push only if a person really pushed the arm.
+- the coin slot and the arm sensor send their reports in any order, and any number of them.
+- the arm lets a person through only while the turnstile holds it unlocked, and one push lets at most one person through.
+- the turnstile handles one report in a single step, and reports never overlap.

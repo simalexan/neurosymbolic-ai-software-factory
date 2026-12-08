@@ -1,0 +1,10 @@
+name = "auditor"
+defaultTargets = ["auditor"]
+
+[[lean_lib]]
+name = "Auditor"
+globs = ["Auditor.+"]
+
+[[lean_exe]]
+name = "auditor"
+root = "Main"

@@ -1,0 +1,9 @@
+{
+  "componentModules": ["Enums", "Structures", "Inductives", "Derived", "Recursion", "ProofStyles", "Tactics", "StdUse", "Misc", "Attributes", "Certs.Rows"],
+  "frozenModules": [],
+  "kitModulePrefix": "Factory",
+  "allowedAxioms": ["propext", "Classical.choice", "Quot.sound"],
+  "obligations": [
+    { "id": "claim", "theorem": "Misc.claim_holds", "type": "Misc.Claim" }
+  ]
+}

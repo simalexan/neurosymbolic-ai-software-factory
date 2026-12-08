@@ -1,0 +1,16 @@
+{
+  "componentModules": ["Spec", "Bridge", "Impl", "Proofs", "Verdict", "Wrong", "Model", "Certs.Q1_all", "Certs.Q1_dedupe"],
+  "frozenModules": ["Spec"],
+  "kitModulePrefix": "Factory",
+  "allowedAxioms": ["propext", "Classical.choice", "Quot.sound"],
+  "obligations": [
+    { "id": "answer:Q1:all:no", "theorem": "Certs.Q1_all.answer_no", "optional": true,
+      "type": { "app": ["Factory.Machine.Never", "Model.State", "Model.Event", "Model.machine", "Model.Q1"] } },
+    { "id": "answer:Q1:all:yes", "theorem": "Certs.Q1_all.answer_yes", "optional": true,
+      "type": { "app": ["Factory.Machine.Sometimes", "Model.State", "Model.Event", "Model.machine", "Model.Q1"] } },
+    { "id": "answer:Q1:dedupe:no", "theorem": "Certs.Q1_dedupe.answer_no", "optional": true,
+      "type": { "app": ["Factory.Machine.Never", "Model.State", "Model.Event", "Model.without_dedupe", "Model.Q1"] } },
+    { "id": "answer:Q1:dedupe:yes", "theorem": "Certs.Q1_dedupe.answer_yes", "optional": true,
+      "type": { "app": ["Factory.Machine.Sometimes", "Model.State", "Model.Event", "Model.without_dedupe", "Model.Q1"] } }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "state": "Model.State",
+  "event": "Model.Event",
+  "machine": "Model.machine",
+  "bounds": [
+    "One bell, one button and one wire.",
+    "Rings are counted up to two."
+  ],
+  "switches": [
+    { "id": "dedupe", "kind": "rule", "sentence": "The bell rings only if it has not rung yet.", "machine": "Model.without_dedupe" },
+    { "id": "pressOnly", "kind": "rule", "sentence": "The bell rings only for a press.", "machine": "Model.without_pressOnly" },
+    { "id": "genuine", "kind": "assumption", "sentence": "the wire delivers a press only if the button was really pressed.", "machine": "Model.without_genuine" }
+  ],
+  "questions": [
+    { "id": "Q1", "sentence": "Can the bell ring twice?", "bad": "Model.Q1" },
+    { "id": "Q2", "sentence": "Can the bell ring before a press has arrived?", "bad": "Model.Q2" }
+  ]
+}

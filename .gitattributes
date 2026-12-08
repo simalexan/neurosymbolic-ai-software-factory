@@ -1,0 +1,18 @@
+# Git converts no line end in this repository, on checkout or on commit.
+#
+# The gate hashes raw bytes: a component's frozen files (frozen.sha256), the kit's Lean
+# sources (kit.sha256) and workspace/lean-toolchain, which must be exactly one line ending
+# in LF. A conversion by git (core.autocrlf, or a `text` attribute) would change those bytes
+# on another machine and turn the gate red on a file nobody edited. `-text` switches the
+# conversion off; `eol` and `core.autocrlf` then have no effect on the path.
+* -text
+
+# The same rule again for the paths the gate hashes, so that it still holds for them if the
+# line above is ever changed: for one path, a later line wins over an earlier one.
+workspace/components/** -text
+workspace/lean-toolchain -text
+workspace/.claude/factory/kit.sha256 -text
+workspace/.claude/factory/lean/** -text
+workspace/.claude/factory/audit/** -text
+workspace/.claude/factory/src/gate/lean/** -text
+frozen.sha256 -text

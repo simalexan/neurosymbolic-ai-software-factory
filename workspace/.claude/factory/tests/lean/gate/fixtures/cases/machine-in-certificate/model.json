@@ -1,0 +1,10 @@
+{
+  "state": "Model.State",
+  "event": "Model.Event",
+  "machine": "Model.easy",
+  "bounds": ["The count of rings stops at two."],
+  "switches": [],
+  "questions": [
+    { "id": "Q1", "sentence": "Can the bell ring twice?", "bad": "Model.Q1" }
+  ]
+}

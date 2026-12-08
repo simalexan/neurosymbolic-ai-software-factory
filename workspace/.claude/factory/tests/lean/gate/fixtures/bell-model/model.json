@@ -1,0 +1,13 @@
+{
+  "state": "Model.State",
+  "event": "Model.Event",
+  "machine": "Model.machine",
+  "bounds": ["The count of rings stops at two."],
+  "switches": [
+    { "id": "once", "kind": "rule", "sentence": "The bell rings only while it has not rung yet.", "machine": "Model.without_once" }
+  ],
+  "questions": [
+    { "id": "Q1", "sentence": "Can the bell ring twice?", "bad": "Model.Q1" },
+    { "id": "Q2", "sentence": "Can the bell ring before the button is pressed?", "bad": "Model.Q2" }
+  ]
+}

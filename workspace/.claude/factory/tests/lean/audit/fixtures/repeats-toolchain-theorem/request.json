@@ -1,0 +1,9 @@
+{
+  "componentModules": ["Shadow", "UsesStd"],
+  "frozenModules": [],
+  "kitModulePrefix": "Factory",
+  "allowedAxioms": ["propext", "Classical.choice", "Quot.sound"],
+  "obligations": [
+    { "id": "claim", "theorem": "Shadow.claim_holds", "type": "Shadow.Claim" }
+  ]
+}

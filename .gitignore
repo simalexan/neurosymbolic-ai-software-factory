@@ -1,0 +1,9 @@
+# The container's Claude Code login and history (CONTAINER.md). It holds a login: never commit it.
+.claude-home/
+
+.DS_Store
+
+# The hook wiring (SETTINGS.md) must be committed with the rest. Some machines ignore every
+# .claude/settings.local.json through a user-level ignore file; this line takes that back
+# for this one file, because a repository rule wins over a user-level one.
+!workspace/.claude/settings.local.json

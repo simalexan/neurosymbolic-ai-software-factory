@@ -1,0 +1,9 @@
+node_modules/
+.lake/
+lake-manifest.json
+*.olean
+*.ilean
+.DS_Store
+*.log
+.readback.lock
+.*.draft

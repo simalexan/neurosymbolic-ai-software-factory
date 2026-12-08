@@ -1,0 +1,83 @@
+{
+  "table": 1,
+  "enums": [
+    {
+      "name": "Call",
+      "values": [
+        "press",
+        "noise"
+      ]
+    },
+    {
+      "name": "Response",
+      "values": [
+        "ring",
+        "silent"
+      ]
+    }
+  ],
+  "inputs": [
+    {
+      "name": "call",
+      "type": "Call"
+    },
+    {
+      "name": "rung",
+      "type": "bool"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "response",
+      "type": "Response"
+    },
+    {
+      "name": "rungAfter",
+      "type": "bool"
+    },
+    {
+      "name": "rings",
+      "type": "nat"
+    }
+  ],
+  "rows": [
+    {
+      "input": {
+        "call": "press",
+        "rung": false
+      },
+      "output": {
+        "response": "ring",
+        "rungAfter": true,
+        "rings": 1
+      }
+    },
+    {
+      "input": {
+        "call": "press",
+        "rung": true
+      },
+      "output": {
+        "response": "silent",
+        "rungAfter": true,
+        "rings": 0
+      }
+    },
+    {
+      "input": {
+        "call": "noise",
+        "rung": true
+      },
+      "output": {
+        "response": "silent",
+        "rungAfter": true,
+        "rings": 0
+      }
+    }
+  ],
+  "fallback": {
+    "response": "silent",
+    "rungAfter": false,
+    "rings": 0
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "state": "Model.State",
+  "event": "Model.Event",
+  "machine": "Model.machine",
+  "bounds": [
+    "A coin is worth one or two.",
+    "The total is counted up to seven."
+  ],
+  "switches": [
+    { "id": "cap", "kind": "rule", "sentence": "A coin that would take the till past five is refused.", "machine": "Model.without_cap" }
+  ],
+  "questions": [
+    { "id": "Q1", "sentence": "Can the till hold more than five?", "bad": "Model.Q1" },
+    { "id": "Q2", "sentence": "Can the till hold exactly five?", "bad": "Model.Q2" }
+  ]
+}

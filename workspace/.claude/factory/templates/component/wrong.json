@@ -1,0 +1,18 @@
+{
+  "wrong": [
+    {
+      "name": "noDedupe",
+      "mistake": "Forgets that the bell has already rung, so every press rings it again.",
+      "implementation": "Wrong.noDedupe",
+      "goal": 1,
+      "theorem": "Wrong.noDedupe_breaks_goal1"
+    },
+    {
+      "name": "ringsOnNoise",
+      "mistake": "Rings for whatever arrives first, press or not.",
+      "implementation": "Wrong.ringsOnNoise",
+      "goal": 2,
+      "theorem": "Wrong.ringsOnNoise_breaks_goal2"
+    }
+  ]
+}

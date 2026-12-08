@@ -1,0 +1,11 @@
+{
+  "wrong": [
+    {
+      "name": "noDedupe",
+      "mistake": "Forgets that the bell has already rung.",
+      "implementation": "Wrong.noDedupe",
+      "goal": 1,
+      "theorem": "Wrong.noDedupe_breaks_goal1"
+    }
+  ]
+}

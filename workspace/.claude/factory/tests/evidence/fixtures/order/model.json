@@ -1,0 +1,20 @@
+{
+  "state": "Model.State",
+  "event": "Model.Event",
+  "machine": "Model.machine",
+  "bounds": [
+    "One order and one payment.",
+    "Fulfilments are counted up to two.",
+    "Calls are counted up to three."
+  ],
+  "switches": [
+    { "id": "signature", "kind": "rule", "sentence": "A call with a forged signature is rejected.", "machine": "Model.without_signature" },
+    { "id": "dedupe", "kind": "rule", "sentence": "A call for an order that was already handled is ignored.", "machine": "Model.without_dedupe" },
+    { "id": "paidFirst", "kind": "rule", "sentence": "An order is fulfilled only once it is marked paid.", "machine": "Model.without_paidFirst" }
+  ],
+  "questions": [
+    { "id": "Q1", "sentence": "Can an order be fulfilled twice?", "bad": "Model.Q1" },
+    { "id": "Q2", "sentence": "Can an order be marked paid without a genuine payment?", "bad": "Model.Q2" },
+    { "id": "Q3", "sentence": "Can a paid order be fulfilled?", "bad": "Model.Q3" }
+  ]
+}

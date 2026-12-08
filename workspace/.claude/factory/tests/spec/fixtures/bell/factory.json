@@ -1,0 +1,14 @@
+{
+  "factory": 1,
+  "component": "bell",
+  "implementationType": "Spec.Handler",
+  "implementation": "Impl.handler",
+  "goals": [
+    { "id": 1, "statement": "Spec.Goal1", "theorem": "Verdict.goal1" },
+    { "id": 2, "statement": "Spec.Goal2", "theorem": "Verdict.goal2" }
+  ],
+  "top": { "statement": "Spec.Goals", "theorem": "Verdict.goals_hold" },
+  "bridge": { "statement": "Spec.Bridge", "theorem": "Bridge.holds" },
+  "frozen": ["Spec.lean", "factory.json", "goals.md", "world.md"],
+  "requireWrongVersionPerGoal": true
+}

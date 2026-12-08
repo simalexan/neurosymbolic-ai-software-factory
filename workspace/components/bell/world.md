@@ -1,0 +1,3 @@
+- the wire delivers calls in any order and any number of times.
+- the wire delivers a press only if the button was really pressed.
+- the runtime runs one call at a time, and each call reads and writes the memory in a single step.

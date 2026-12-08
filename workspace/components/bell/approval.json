@@ -1,0 +1,625 @@
+{
+  "approvedBy": "sample draft, no person approved it",
+  "checksum": "185f03dc0cec86e8e65523c277296d00b7849337775881a0081b84319d9f15fd",
+  "component": "bell",
+  "factory": 1,
+  "findings": [],
+  "frozen": [
+    {
+      "path": "Spec.lean",
+      "sha256": "8abda32485842fd64401270a21b7e7b8d3568e54f3dd29521dc50284024de920"
+    },
+    {
+      "path": "connect/alpha.sha256",
+      "sha256": "12466e7a1f7f263f84f705f7548ab764ff54edc420c1e1c6c2ffd7f90197d130"
+    },
+    {
+      "path": "factory.json",
+      "sha256": "3f2fe27fd8b2d31babee83ac66ec42cb3e2260b5c28147dfdac8a72961be7594"
+    },
+    {
+      "path": "goals.md",
+      "sha256": "f25e5508316c66811d3cbbf48cc4f0fa57368065b5cace4d806076e3b836ea11"
+    },
+    {
+      "path": "world.md",
+      "sha256": "3a59093e45184e6b07c3381f737496d9b587fbd40ea0032e4b80e3318f21b268"
+    }
+  ],
+  "goals": [
+    {
+      "reading": {
+        "against": {
+          "goals": "f25e5508316c66811d3cbbf48cc4f0fa57368065b5cace4d806076e3b836ea11",
+          "spec": "8abda32485842fd64401270a21b7e7b8d3568e54f3dd29521dc50284024de920",
+          "world": "3a59093e45184e6b07c3381f737496d9b587fbd40ea0032e4b80e3318f21b268"
+        },
+        "comparedBy": "agent",
+        "comparison": "same",
+        "goal": 1,
+        "reading": "Goal 1\nGuarantees: For every list of calls the world allows (any mix of press and noise, in any order, of any length), if at least one call in the list is a press, then handling the calls one after another from the starting memory answers `ring` exactly one time in total.\nDoes not say: which of the calls gets the `ring` answer.\nDoes not say: anything about a list that holds no press.\nDoes not say: anything about the world's `pressed` flag, beyond that a list with a press forces it to be true.\nDoes not say: anything about the handler's `rung` view.\nEmpty: no — an implementation that never answers `ring` fails it on the list with one press, and one that answers `ring` to every press fails it on a list with two.",
+        "resolution": null,
+        "sentence": "The bell rings exactly once if a press arrives, however many times the press arrives and whatever else arrives."
+      },
+      "sentence": "The bell rings exactly once if a press arrives, however many times the press arrives and whatever else arrives."
+    },
+    {
+      "reading": {
+        "against": {
+          "goals": "f25e5508316c66811d3cbbf48cc4f0fa57368065b5cace4d806076e3b836ea11",
+          "spec": "8abda32485842fd64401270a21b7e7b8d3568e54f3dd29521dc50284024de920",
+          "world": "3a59093e45184e6b07c3381f737496d9b587fbd40ea0032e4b80e3318f21b268"
+        },
+        "comparedBy": "agent",
+        "comparison": "same",
+        "goal": 2,
+        "reading": "Goal 2\nGuarantees: For every history whose `pressed` flag is false, handling its calls one after another from the starting memory never answers `ring`. Such a history holds no press at all, because the world allows a press only when the flag is true; so its calls are noise, any number of them, or none.\nDoes not say: anything about a history whose `pressed` flag is true.\nDoes not say: when the pressing happened: the flag is one yes or no for the whole history.\nDoes not say: that anything ever rings: an implementation that never answers `ring` meets it.\nEmpty: no — an implementation that answers `ring` to a noise call fails it.",
+        "resolution": null,
+        "sentence": "The bell never rings if the button was never pressed."
+      },
+      "sentence": "The bell never rings if the button was never pressed."
+    }
+  ],
+  "rows": {
+    "bound": 4,
+    "callType": "Spec.Call",
+    "responseType": "Spec.Response",
+    "rows": [
+      {
+        "answer": {
+          "by": "sample draft, no person answered it",
+          "draft": true,
+          "says": "allowed"
+        },
+        "answers": [
+          "Spec.Response.silent",
+          "Spec.Response.ring",
+          "Spec.Response.silent"
+        ],
+        "calls": [
+          "Spec.Call.noise",
+          "Spec.Call.press",
+          "Spec.Call.press"
+        ],
+        "id": 1,
+        "lean": {
+          "verdict": "allowed",
+          "witness": 1
+        },
+        "origin": "generated",
+        "resolution": null,
+        "world": [
+          [
+            "pressed",
+            true
+          ]
+        ]
+      },
+      {
+        "answer": {
+          "by": "sample draft, no person answered it",
+          "draft": true,
+          "says": "allowed"
+        },
+        "answers": [
+          "Spec.Response.silent",
+          "Spec.Response.ring"
+        ],
+        "calls": [
+          "Spec.Call.press",
+          "Spec.Call.press"
+        ],
+        "id": 2,
+        "lean": {
+          "goal": 1,
+          "prefix": 1,
+          "verdict": "forbidden",
+          "world": [
+            [
+              "pressed",
+              true
+            ]
+          ]
+        },
+        "origin": "generated",
+        "resolution": {
+          "by": "sample draft, no person chose it",
+          "choice": "keep-lean",
+          "draft": true,
+          "leanSaid": "forbidden"
+        },
+        "world": [
+          [
+            "pressed",
+            true
+          ]
+        ]
+      },
+      {
+        "answer": {
+          "by": "sample draft, no person answered it",
+          "draft": true,
+          "says": "allowed"
+        },
+        "answers": [
+          "Spec.Response.ring",
+          "Spec.Response.silent"
+        ],
+        "calls": [
+          "Spec.Call.noise",
+          "Spec.Call.press"
+        ],
+        "id": 3,
+        "lean": {
+          "goal": 2,
+          "prefix": 1,
+          "verdict": "forbidden",
+          "world": [
+            [
+              "pressed",
+              false
+            ]
+          ]
+        },
+        "origin": "generated",
+        "resolution": {
+          "by": "sample draft, no person chose it",
+          "choice": "keep-lean",
+          "draft": true,
+          "leanSaid": "forbidden"
+        },
+        "world": [
+          [
+            "pressed",
+            true
+          ]
+        ]
+      },
+      {
+        "answer": {
+          "by": "sample draft, no person answered it",
+          "draft": true,
+          "says": "allowed"
+        },
+        "answers": [
+          "Spec.Response.silent",
+          "Spec.Response.ring",
+          "Spec.Response.silent"
+        ],
+        "calls": [
+          "Spec.Call.noise",
+          "Spec.Call.press",
+          "Spec.Call.noise"
+        ],
+        "id": 4,
+        "lean": {
+          "verdict": "allowed",
+          "witness": 1
+        },
+        "origin": "generated",
+        "resolution": null,
+        "world": [
+          [
+            "pressed",
+            true
+          ]
+        ]
+      },
+      {
+        "answer": {
+          "by": "sample draft, no person answered it",
+          "draft": true,
+          "says": "allowed"
+        },
+        "answers": [
+          "Spec.Response.ring"
+        ],
+        "calls": [
+          "Spec.Call.press"
+        ],
+        "id": 5,
+        "lean": {
+          "verdict": "allowed",
+          "witness": 1
+        },
+        "origin": "generated",
+        "resolution": null,
+        "world": [
+          [
+            "pressed",
+            true
+          ]
+        ]
+      },
+      {
+        "answer": {
+          "by": "sample draft, no person answered it",
+          "draft": true,
+          "says": "allowed"
+        },
+        "answers": [
+          "Spec.Response.silent",
+          "Spec.Response.silent",
+          "Spec.Response.silent"
+        ],
+        "calls": [
+          "Spec.Call.noise",
+          "Spec.Call.noise",
+          "Spec.Call.noise"
+        ],
+        "id": 6,
+        "lean": {
+          "verdict": "allowed",
+          "witness": 1
+        },
+        "origin": "generated",
+        "resolution": null,
+        "world": [
+          [
+            "pressed",
+            false
+          ]
+        ]
+      },
+      {
+        "answer": {
+          "by": "sample draft, no person answered it",
+          "draft": true,
+          "says": "allowed"
+        },
+        "answers": [
+          "Spec.Response.ring",
+          "Spec.Response.silent",
+          "Spec.Response.silent"
+        ],
+        "calls": [
+          "Spec.Call.press",
+          "Spec.Call.noise",
+          "Spec.Call.noise"
+        ],
+        "id": 7,
+        "lean": {
+          "verdict": "allowed",
+          "witness": 1
+        },
+        "origin": "generated",
+        "resolution": null,
+        "world": [
+          [
+            "pressed",
+            true
+          ]
+        ]
+      },
+      {
+        "answer": {
+          "by": "sample draft, no person answered it",
+          "draft": true,
+          "says": "allowed"
+        },
+        "answers": [
+          "Spec.Response.ring",
+          "Spec.Response.silent",
+          "Spec.Response.silent"
+        ],
+        "calls": [
+          "Spec.Call.press",
+          "Spec.Call.press",
+          "Spec.Call.press"
+        ],
+        "id": 8,
+        "lean": {
+          "verdict": "allowed",
+          "witness": 1
+        },
+        "origin": "generated",
+        "resolution": null,
+        "world": [
+          [
+            "pressed",
+            true
+          ]
+        ]
+      },
+      {
+        "answer": {
+          "by": "sample draft, no person answered it",
+          "draft": true,
+          "says": "forbidden"
+        },
+        "answers": [
+          "Spec.Response.silent"
+        ],
+        "calls": [
+          "Spec.Call.press"
+        ],
+        "id": 9,
+        "lean": {
+          "goal": 1,
+          "prefix": 1,
+          "verdict": "forbidden",
+          "world": [
+            [
+              "pressed",
+              true
+            ]
+          ]
+        },
+        "origin": "generated",
+        "resolution": null,
+        "world": [
+          [
+            "pressed",
+            true
+          ]
+        ]
+      },
+      {
+        "answer": {
+          "by": "sample draft, no person answered it",
+          "draft": true,
+          "says": "forbidden"
+        },
+        "answers": [
+          "Spec.Response.ring"
+        ],
+        "calls": [
+          "Spec.Call.noise"
+        ],
+        "id": 10,
+        "lean": {
+          "goal": 2,
+          "prefix": 1,
+          "verdict": "forbidden",
+          "world": [
+            [
+              "pressed",
+              false
+            ]
+          ]
+        },
+        "origin": "generated",
+        "resolution": null,
+        "world": [
+          [
+            "pressed",
+            false
+          ]
+        ]
+      },
+      {
+        "answer": {
+          "by": "sample draft, no person answered it",
+          "draft": true,
+          "says": "forbidden"
+        },
+        "answers": [
+          "Spec.Response.ring",
+          "Spec.Response.ring",
+          "Spec.Response.silent"
+        ],
+        "calls": [
+          "Spec.Call.noise",
+          "Spec.Call.press",
+          "Spec.Call.press"
+        ],
+        "id": 11,
+        "lean": {
+          "goal": 1,
+          "prefix": 3,
+          "verdict": "forbidden",
+          "world": [
+            [
+              "pressed",
+              true
+            ]
+          ]
+        },
+        "origin": "generated",
+        "resolution": null,
+        "world": [
+          [
+            "pressed",
+            true
+          ]
+        ]
+      },
+      {
+        "answer": {
+          "by": "sample draft, no person answered it",
+          "draft": true,
+          "says": "forbidden"
+        },
+        "answers": [
+          "Spec.Response.ring",
+          "Spec.Response.silent",
+          "Spec.Response.silent"
+        ],
+        "calls": [
+          "Spec.Call.noise",
+          "Spec.Call.noise",
+          "Spec.Call.noise"
+        ],
+        "id": 12,
+        "lean": {
+          "goal": 2,
+          "prefix": 3,
+          "verdict": "forbidden",
+          "world": [
+            [
+              "pressed",
+              false
+            ]
+          ]
+        },
+        "origin": "generated",
+        "resolution": null,
+        "world": [
+          [
+            "pressed",
+            false
+          ]
+        ]
+      },
+      {
+        "answer": {
+          "by": "sample draft, no person answered it",
+          "draft": true,
+          "says": "allowed"
+        },
+        "answers": [
+          "Spec.Response.silent"
+        ],
+        "calls": [
+          "Spec.Call.noise"
+        ],
+        "id": 13,
+        "lean": {
+          "verdict": "allowed",
+          "witness": 1
+        },
+        "origin": "generated",
+        "resolution": null,
+        "world": [
+          [
+            "pressed",
+            false
+          ]
+        ]
+      },
+      {
+        "answer": {
+          "by": "sample draft, no person answered it",
+          "draft": true,
+          "says": "forbidden"
+        },
+        "answers": [
+          "Spec.Response.silent",
+          "Spec.Response.silent",
+          "Spec.Response.silent"
+        ],
+        "calls": [
+          "Spec.Call.press",
+          "Spec.Call.press",
+          "Spec.Call.press"
+        ],
+        "id": 14,
+        "lean": {
+          "goal": 1,
+          "prefix": 3,
+          "verdict": "forbidden",
+          "world": [
+            [
+              "pressed",
+              true
+            ]
+          ]
+        },
+        "origin": "generated",
+        "resolution": null,
+        "world": [
+          [
+            "pressed",
+            true
+          ]
+        ]
+      }
+    ],
+    "unrowed": [],
+    "witnesses": [
+      {
+        "id": 1,
+        "sink": [
+          9,
+          "Spec.Response.ring"
+        ],
+        "table": [
+          [
+            2,
+            "Spec.Call.press",
+            1,
+            "Spec.Response.silent"
+          ],
+          [
+            2,
+            "Spec.Call.noise",
+            1,
+            "Spec.Response.silent"
+          ],
+          [
+            3,
+            "Spec.Call.press",
+            2,
+            "Spec.Response.silent"
+          ],
+          [
+            3,
+            "Spec.Call.noise",
+            2,
+            "Spec.Response.silent"
+          ],
+          [
+            4,
+            "Spec.Call.press",
+            3,
+            "Spec.Response.silent"
+          ],
+          [
+            4,
+            "Spec.Call.noise",
+            3,
+            "Spec.Response.silent"
+          ],
+          [
+            5,
+            "Spec.Call.press",
+            1,
+            "Spec.Response.ring"
+          ],
+          [
+            5,
+            "Spec.Call.noise",
+            1,
+            "Spec.Response.silent"
+          ],
+          [
+            6,
+            "Spec.Call.press",
+            2,
+            "Spec.Response.ring"
+          ],
+          [
+            6,
+            "Spec.Call.noise",
+            5,
+            "Spec.Response.silent"
+          ],
+          [
+            7,
+            "Spec.Call.press",
+            3,
+            "Spec.Response.ring"
+          ],
+          [
+            7,
+            "Spec.Call.noise",
+            6,
+            "Spec.Response.silent"
+          ],
+          [
+            0,
+            "Spec.Call.press",
+            4,
+            "Spec.Response.ring"
+          ],
+          [
+            0,
+            "Spec.Call.noise",
+            7,
+            "Spec.Response.silent"
+          ]
+        ]
+      }
+    ]
+  }
+}

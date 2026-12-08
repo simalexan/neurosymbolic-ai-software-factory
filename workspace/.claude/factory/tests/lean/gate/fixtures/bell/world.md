@@ -1,0 +1,3 @@
+- the wire delivers calls in any order and any number of times.
+- a press arrives only if the button was really pressed.
+- one call reads and writes the memory in a single step, and calls never overlap.

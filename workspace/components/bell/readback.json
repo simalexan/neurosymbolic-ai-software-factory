@@ -1,0 +1,34 @@
+{
+  "checksum": "15b2e1c51068345118627e880a40b4e7d0aa9caa28a8196e8de496983f325968",
+  "component": "bell",
+  "factory": 1,
+  "findings": [],
+  "goals": [
+    {
+      "against": {
+        "goals": "f25e5508316c66811d3cbbf48cc4f0fa57368065b5cace4d806076e3b836ea11",
+        "spec": "8abda32485842fd64401270a21b7e7b8d3568e54f3dd29521dc50284024de920",
+        "world": "3a59093e45184e6b07c3381f737496d9b587fbd40ea0032e4b80e3318f21b268"
+      },
+      "comparedBy": "agent",
+      "comparison": "same",
+      "goal": 1,
+      "reading": "Goal 1\nGuarantees: For every list of calls the world allows (any mix of press and noise, in any order, of any length), if at least one call in the list is a press, then handling the calls one after another from the starting memory answers `ring` exactly one time in total.\nDoes not say: which of the calls gets the `ring` answer.\nDoes not say: anything about a list that holds no press.\nDoes not say: anything about the world's `pressed` flag, beyond that a list with a press forces it to be true.\nDoes not say: anything about the handler's `rung` view.\nEmpty: no — an implementation that never answers `ring` fails it on the list with one press, and one that answers `ring` to every press fails it on a list with two.",
+      "resolution": null,
+      "sentence": "The bell rings exactly once if a press arrives, however many times the press arrives and whatever else arrives."
+    },
+    {
+      "against": {
+        "goals": "f25e5508316c66811d3cbbf48cc4f0fa57368065b5cace4d806076e3b836ea11",
+        "spec": "8abda32485842fd64401270a21b7e7b8d3568e54f3dd29521dc50284024de920",
+        "world": "3a59093e45184e6b07c3381f737496d9b587fbd40ea0032e4b80e3318f21b268"
+      },
+      "comparedBy": "agent",
+      "comparison": "same",
+      "goal": 2,
+      "reading": "Goal 2\nGuarantees: For every history whose `pressed` flag is false, handling its calls one after another from the starting memory never answers `ring`. Such a history holds no press at all, because the world allows a press only when the flag is true; so its calls are noise, any number of them, or none.\nDoes not say: anything about a history whose `pressed` flag is true.\nDoes not say: when the pressing happened: the flag is one yes or no for the whole history.\nDoes not say: that anything ever rings: an implementation that never answers `ring` meets it.\nEmpty: no — an implementation that answers `ring` to a noise call fails it.",
+      "resolution": null,
+      "sentence": "The bell never rings if the button was never pressed."
+    }
+  ]
+}

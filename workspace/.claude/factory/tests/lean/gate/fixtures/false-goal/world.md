@@ -1,0 +1,1 @@
+- one call reads and writes the memory in a single step, and calls never overlap.

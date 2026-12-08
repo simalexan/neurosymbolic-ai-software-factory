@@ -1,0 +1,40 @@
+{
+	"env": {
+		"FACTORY_TRANSIENT_DIR": "/tmp/lean-factory"
+	},
+	"permissions": {
+		"additionalDirectories": [
+			"/tmp/lean-factory"
+		],
+		"allow": [
+			"Read(//tmp/lean-factory/**)",
+			"Edit(//tmp/lean-factory/**)"
+		]
+	},
+	"hooks": {
+		"PreToolUse": [
+			{
+				"matcher": "Edit|MultiEdit|Write|NotebookEdit|Read|Grep|Glob|Bash",
+				"hooks": [
+					{
+						"type": "command",
+						"command": "node \"$CLAUDE_PROJECT_DIR\"/.claude/factory/bin/guard.ts",
+						"timeout": 30
+					}
+				]
+			}
+		],
+		"PostToolUse": [
+			{
+				"matcher": "Edit|MultiEdit|Write",
+				"hooks": [
+					{
+						"type": "command",
+						"command": "node \"$CLAUDE_PROJECT_DIR\"/.claude/factory/bin/scan-edited-file.ts",
+						"timeout": 60
+					}
+				]
+			}
+		]
+	}
+}

@@ -1,0 +1,10 @@
+{
+  "state": "Model.State",
+  "event": "Model.Event",
+  "machine": "Model.machine",
+  "bounds": ["The grid is 70 by 70 and wraps at its edges."],
+  "switches": [],
+  "questions": [
+    { "id": "Q1", "sentence": "Can the marker leave the grid?", "bad": "Model.Q1" }
+  ]
+}

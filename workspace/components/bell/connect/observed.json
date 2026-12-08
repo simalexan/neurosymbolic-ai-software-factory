@@ -1,0 +1,24 @@
+{
+"observed": 1,
+"component": "bell",
+"production": {"alpha":"06be30a9376e1e2c6bd0b926d29f63baf54a241d6c20bd34d6e9866c113cde58","commit":null,"harness":"77d8fc69b362320d3ec2e9ab6468f074729604cb8e55d97a528740524fe1fa8a"},
+"calls": [{"concretizations":2,"name":"press"},{"concretizations":1,"name":"noise"}],
+"views": [{"name":"rung","type":"bool"}],
+"states": [
+{"abstract":{"rung":false},"concretizations":2,"id":0,"views":{"rung":false}},
+{"abstract":{"rung":true},"concretizations":2,"id":1,"views":{"rung":true}}
+],
+"rows": [
+{"call":"press","next":1,"response":"ring","state":0},
+{"call":"noise","next":0,"response":"silent","state":0},
+{"call":"press","next":1,"response":"silent","state":1},
+{"call":"noise","next":1,"response":"silent","state":1}
+],
+"traces": [
+{"calls":["press","press"],"responses":["ring","silent"],"source":"Wrong.noDedupe_breaks_goal1","states":[1,1]},
+{"calls":["noise"],"responses":["silent"],"source":"Wrong.ringsOnNoise_breaks_goal2","states":[0]},
+{"calls":["press","press"],"responses":["ring","silent"],"source":"Certs.Q1_dedupe.answer_yes","states":[1,1]},
+{"calls":["noise"],"responses":["silent"],"source":"Certs.Q2_pressOnly.answer_yes","states":[0]}
+],
+"histories": {"depth":6,"runs":252}
+}

@@ -1,0 +1,18 @@
+{
+  "componentModules": ["Spec", "Bridge", "Impl", "Proofs", "Verdict", "Wrong"],
+  "frozenModules": ["Spec"],
+  "kitModulePrefix": "Factory",
+  "allowedAxioms": ["propext", "Classical.choice", "Quot.sound"],
+  "obligations": [
+    { "id": "top", "theorem": "Verdict.goals_hold", "type": { "app": ["Spec.Goals", "Impl.handler"] } },
+    { "id": "goal:1", "theorem": "Verdict.goal1", "type": { "app": ["Spec.Goal1", "Impl.handler"] } },
+    { "id": "goal:2", "theorem": "Verdict.goal2", "type": { "app": ["Spec.Goal2", "Impl.handler"] } },
+    { "id": "bridge", "theorem": "Bridge.holds", "type": "Spec.Bridge" },
+    { "id": "wrong:noDedupe", "theorem": "Wrong.noDedupe_breaks_goal1", "type": { "not": { "app": ["Spec.Goal1", "Wrong.noDedupe"] } } },
+    { "id": "wrong:ringsOnNoise", "theorem": "Wrong.ringsOnNoise_breaks_goal2", "type": { "not": { "app": ["Spec.Goal2", "Wrong.ringsOnNoise"] } } }
+  ],
+  "specConstants": ["Spec.Handler", "Spec.Goals", "Spec.Goal1", "Spec.Goal2", "Spec.SubGoals", "Spec.Bridge"],
+  "conjunction": { "of": "Spec.Goals", "parts": ["Spec.Goal1", "Spec.Goal2"] },
+  "docs": ["Spec.Goal1", "Spec.Goal2"],
+  "importRules": [{ "module": "Bridge", "mayImport": ["Spec"] }]
+}

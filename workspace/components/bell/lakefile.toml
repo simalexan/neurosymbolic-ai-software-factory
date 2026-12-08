@@ -1,0 +1,30 @@
+name = "component-bell"
+defaultTargets = ["Component"]
+
+[[require]]
+name = "factory"
+path = "../../.claude/factory/lean"
+
+[[lean_lib]]
+name = "Component"
+roots = [
+  "Bridge",
+  "Certs.Q1_all",
+  "Certs.Q1_dedupe",
+  "Certs.Q1_genuine",
+  "Certs.Q1_pressOnly",
+  "Certs.Q2_all",
+  "Certs.Q2_dedupe",
+  "Certs.Q2_genuine",
+  "Certs.Q2_pressOnly",
+  "Check",
+  "Impl",
+  "Model",
+  "Observed",
+  "ObservedProofs",
+  "Proofs",
+  "Spec",
+  "Verdict",
+  "Wrong",
+]
+weakLeanArgs = ["-M", "4096"]

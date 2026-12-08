@@ -1,0 +1,7 @@
+name = "factory"
+defaultTargets = ["Factory"]
+
+[[lean_lib]]
+name = "Factory"
+globs = ["Factory.*"]
+weakLeanArgs = ["-M", "4096"]
