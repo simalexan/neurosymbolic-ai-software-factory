@@ -1,69 +1,126 @@
-# Lean-gated software factory boilerplate for Claude Code
+# Neurosymbolic AI software factory
 
-A starting point for a software factory where Lean is the judge. An LLM writes the Lean
-goals, the code, the proofs and the tools. A person approves the goals once, in plain
-words. After that no agent can change the goals, and no agent's opinion counts as a pass: a
-gate script compiles the work itself, has Lean's kernel check it again, and prints
-`VERDICT green` or `VERDICT red`.
+**A software factory where Lean is the judge.** Language models do the writing: the goals
+in Lean, the code, the proofs. They never decide whether the work passes. You approve the
+goals once, in plain words. After that a gate program compiles the work itself, has Lean's
+kernel check every proof, and prints `VERDICT green` or `VERDICT red`. No model's opinion
+counts as a pass.
 
-The process is described in [FACTORY.md](FACTORY.md): fifteen steps in four phases, who
-owns what, and what to trust. This repository is the machinery for that process. It is a
-kit, not a product: it ships one small sample component and one component that is not
-started.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/how-it-works-dark.svg">
+  <img alt="Three lanes: you, the agents and Lean. You write goals in plain words; an agent writes them in Lean; a fresh reader reads them back; Lean decides rows of behaviour that you answer blind, and the two must agree; you approve and the goals freeze; agents write code and proofs; the gate builds, audits and checks again. Red goes back to the agents. A green verdict says, in the model: every goal proved as approved, only three standard axioms, checked again by Lean's kernel, rows decided as you answered." src="docs/how-it-works-light.svg">
+</picture>
 
-**Where it was run.** Every tool, the three gates and the tests were run on one machine: macOS
-on arm64, Lean 4.36.0, Node 24.15, GNU Make 3.81. Nothing was run on Linux. The container
-image was never built and the CI workflow has never run. Neither hook was seen at work in
-a live Claude Code session, no command or agent definition was run as a slash command
-or as an agent, and no skill was seen loaded. [TRUST.md](TRUST.md) has the full list of
-what is not covered.
+## How it works
 
-## What is in this repository?
+The neural part proposes. The symbolic part decides.
 
-It is a boilerplate for a new project, and it shows the pieces a Lean-gated factory needs:
+1. **You write the goals in plain words.** A few sentences in `goals.md` about what must
+   always or never happen, and in `world.md` what you assume about the world outside.
+2. **An agent writes them in Lean.** `Spec.lean` states each goal as a theorem to prove.
+3. **A fresh reader reads the Lean back.** It never saw your sentences. You compare its
+   reading with what you meant. An agent may block here; it never clears a goal.
+4. **Lean decides rows of behaviour, and you answer them blind.** A row is a short history
+   of calls, such as "a press, another press, and the bell rings both times". You mark each
+   row allowed or forbidden before you see what Lean decides. A goal clears only when Lean
+   decides every row the way you did, or when you approve it yourself because it does not
+   fit the row form.
+5. **You approve, and the goals freeze.** Their hashes go into a record. The guard stops
+   agents from editing a frozen file, and the gate turns red if one changes anyway.
+6. **Agents write the code and the proofs.** First a probe tests each goal on the compiled
+   code, on every wrong version and with every rule taken out, over every history up to a
+   bound. Each counterexample becomes a refutation that Lean's kernel checks.
+7. **The gate decides.** It builds the component from nothing with the pinned Lean. A
+   stand-alone auditor compares every compiled theorem with the approved statement and its
+   axioms, Lean's kernel checks every proof a second time, and your rows are decided again.
+   Red goes back to the agents.
 
-1. **The gate**, the one program whose answer counts. It checks the frozen goal files
-   against their hashes, compiles the component in an empty tree with the pinned Lean, has
-   a stand-alone auditor read the compiled theorems, has Lean's kernel check them again,
-   and decides again every row of behaviour the person answered before the freeze. Same files, same verdict. There are three gates: the proof gate, the evidence gate,
-   and the connect gate, which proves the goals of production's own step as a harness observed
-   it. See [GATE.md](GATE.md).
-2. **A probe** that, before proving, tests each goal in compiled Lean on the implementation,
-   on it with each rule removed and on each wrong version, over every history up to a bound,
-   and turns each counterexample into a refutation Lean's kernel checks. And **evidence tools**
-   for questions people ask about a small state machine, such as "can
-   the bell ring twice?". A search tool answers and writes a certificate; Lean checks the
-   certificate, so the tool is never trusted. See [EVIDENCE.md](EVIDENCE.md).
-3. **A scan for banned constructs** (`sorry`, a new axiom, `native_decide`, the kernel
-   switched off, code that runs while a file compiles). It runs in the gate and, as a
-   `PostToolUse` hook, after every edit of a component's Lean file. See
-   [SCAN-HOOK.md](SCAN-HOOK.md).
-4. **A guard**, a `PreToolUse` hook that keeps agents off the frozen goal files and the
-   records, gives each agent role its own narrow rules, and asks the person before a
-   freeze. It is a seat belt; no verdict rests on it. See [GUARD.md](GUARD.md).
-5. **A user flow**: eight commands and four agents that take a component from goals in
-   plain words, through a read-back by a reader that never saw those words, rows of
-   behaviour the person answers blind and Lean decides, an approval and a freeze, to a
-   green gate and a report. A model may propose and may block, never clear: a goal is
-   cleared only through the rows. The commands are thin: each step runs a
-   tool and takes the next step from the tool's own line, which ends by naming who acts
-   next. Know-how sits in three skills loaded on demand. See [WORKFLOW.md](WORKFLOW.md).
-6. **The settings** that wire the two hooks and the kit's scratch directory. See
-   [SETTINGS.md](SETTINGS.md).
-7. **A container and a CI workflow** that are meant to run all of it on Linux. Neither has
-   run. See [CONTAINER.md](CONTAINER.md).
-8. **A statement of what to trust**: the trusted core file by file, what each layer
-   catches, the words to use, and what is not covered. See [TRUST.md](TRUST.md).
+There are three gates. The **proof gate** checks the goals. The **evidence gate** checks
+answers to questions such as "can the bell ring twice?": a search tool answers and writes a
+certificate, and Lean checks the certificate, so the tool is never trusted. The **connect
+gate** proves the goals of production's own step, as a harness observed it.
 
-The `workspace` directory holds the Claude Code setup, the tooling and two components.
-`bell` is the sample: complete, green on the three gates, with a stand-in for production code
-whose observed step is tied to the goals, and frozen as a draft that no person approved, its rows
-answered by an agent and marked as its draft. `turnstile` holds only two goals and five promises of the outside world, drafted
-by an agent as a starting point for a person.
+## What a green verdict guarantees, in the model
 
-To install the tools and run the sample, start with [GETTING-STARTED.md](GETTING-STARTED.md).
+`VERDICT green` from the proof gate says this about the files the gate read:
 
-## Layout
+- the goal files are the ones you approved, by their hashes;
+- the gate compiled the component itself, in an empty folder, with the pinned Lean;
+- every goal is a theorem with exactly the statement you approved, resting only on Lean's
+  three standard axioms (`propext`, `Classical.choice`, `Quot.sound`), and Lean's kernel
+  accepted it a second time;
+- every wrong version is proven to break its goal;
+- every row you answered is decided by Lean again, as you answered it ("allowed" holds up
+  to the bound the rows were generated with).
+
+At the paranoid level (`PARANOID=1`) four independent kernels check the proofs as well.
+
+## What it does not guarantee
+
+- **The production code is not proven.** The proofs are about the Lean files. The connect
+  gate ties production's step to the goals only for the steps a harness observed, and only
+  once the observed re-run has passed.
+- **The goals can still say less than you meant.** The read-back and the rows narrow that
+  gap. Lean checks proofs of the statements, not whether the statements say enough.
+- **Every assumption about the outside world is taken as given.** Each `Assumption:` line
+  in `Spec.lean` needs a contract test against the real service.
+- **The toolchain is trusted by its version strings.** Nothing checks the Lean binaries.
+- **The gate is not a sandbox.** It catches mistakes and shortcuts, not a determined
+  attacker.
+
+[TRUST.md](TRUST.md) has the full list, the trusted core file by file, and the words to use
+when you report a result.
+
+## Where it has run
+
+Everything was built and run on one machine: macOS on arm64, Lean 4.36.0, Node 24.15, GNU
+Make 3.81. The CI workflow has run once, on GitHub's Ubuntu runner: it installed the pinned
+Lean and passed the toolchain check, the sandbox probe and the claims check, then 3 of the
+1,100 fast tests failed, so the Lean tests and the final gate have not yet run on Linux. The
+container image was never built. Neither hook was seen at work in a live Claude Code
+session, no command or agent definition was run as a slash command or as an agent, and no
+skill was seen loaded.
+
+## Try it
+
+You need elan with the toolchain `leanprover/lean4:v4.36.0`, Node 24 and make, and Claude
+Code to build a component of your own. Every command runs in `workspace/`:
+
+```sh
+cd workspace
+make init                                # the tooling's dependencies
+make test                                # the fast tests
+make factory-proof-gate COMPONENT=bell   # the sample through the proof gate
+make report COMPONENT=bell               # the sample's report
+```
+
+The sample `bell` is frozen as a draft that no person approved; its rows were answered by
+an agent and are marked as its draft. `turnstile` is not started: two goals and five
+promises of the outside world, waiting for a person.
+
+[GETTING-STARTED.md](GETTING-STARTED.md) goes from there to a component of your own, built
+in Claude Code with eight commands: `/goals`, `/spec`, `/freeze`, `/prove`, `/understand`,
+`/connect`, `/report` and `/gate`.
+
+## Documents
+
+| Read | For |
+| :-- | :-- |
+| [GETTING-STARTED.md](GETTING-STARTED.md) | the prerequisites, the sample through the gates, a first component |
+| [FACTORY.md](FACTORY.md) | the process: fifteen steps in four phases, who owns what |
+| [WORKFLOW.md](WORKFLOW.md) | the commands in order, who decides what, the loop-backs |
+| [TRUST.md](TRUST.md) | what a green verdict rests on, the words to use, what is not covered |
+| [GATE.md](GATE.md) | the three gates, every check, the build, the auditor, the kernels |
+| [EVIDENCE.md](EVIDENCE.md) | the model, the search tool, the certificates and their limits |
+| [SCAN-HOOK.md](SCAN-HOOK.md) | the banned constructs (`sorry`, a new axiom, `native_decide`, ...) |
+| [GUARD.md](GUARD.md) | the hook that keeps agents off frozen files and records |
+| [SETTINGS.md](SETTINGS.md) | what `workspace/.claude/settings.local.json` wires up |
+| [CONTAINER.md](CONTAINER.md) | the container image, the root goals and CI |
+| [workspace/CONTRIBUTING.md](workspace/CONTRIBUTING.md) | for people who change the kit itself |
+| [workspace/.claude/factory/README.md](workspace/.claude/factory/README.md) | every tool, file format and exit code |
+
+<details>
+<summary>Layout</summary>
 
 ```
 .
@@ -79,6 +136,7 @@ To install the tools and run the sample, start with [GETTING-STARTED.md](GETTING
 ├── SETTINGS.md                  what settings.local.json wires up
 ├── CONTAINER.md                 the container image, the root goals and CI
 ├── makefile                     container goals: docker-image, init, claude, shell, test, ...
+├── docs/                        the diagram above and how-it-works.mjs, which draws it
 ├── vm/Dockerfile                the container image (Debian, Node 24, elan, bubblewrap)
 ├── .github/workflows/gates.yml  CI: the tests and the final gate
 ├── .gitattributes               no line-end conversion: the gate hashes raw bytes
@@ -98,7 +156,7 @@ To install the tools and run the sample, start with [GETTING-STARTED.md](GETTING
     │   ├── commands/            goals, spec, freeze, prove, understand, connect, report, gate
     │   ├── skills/              factory-flow, factory-writing, factory-lean: loaded on demand
     │   └── factory/             the tooling
-    │       ├── README.md        file formats, every tool, fault lists (rows.ts and probe.ts among them)
+    │       ├── README.md        file formats, every tool, fault lists
     │       ├── package.json     {"type": "module"} for the tooling
     │       ├── kit.sha256       the record of the kit's own Lean files
     │       ├── bin/             one .ts file per command-line tool or hook
@@ -113,37 +171,8 @@ To install the tools and run the sample, start with [GETTING-STARTED.md](GETTING
         └── turnstile/           not started: goals.md and world.md only
 ```
 
-## Further reading
+</details>
 
-- [GETTING-STARTED.md](GETTING-STARTED.md) — start here: the prerequisites, the sample
-  through both gates, its report, and a first component of your own.
-- [FACTORY.md](FACTORY.md) — the process this kit implements.
-- [WORKFLOW.md](WORKFLOW.md) — the commands in order, a component's files, what each
-  command asks and writes, who decides what, the three loop-backs, and how to change a
-  frozen goal.
-- [TRUST.md](TRUST.md) — what a green verdict rests on, the words to use and to avoid,
-  and what is not covered.
-- [GATE.md](GATE.md) — the three gates and the two levels, every check, the hermetic build,
-  the auditor's lines, the verdict file, the observed re-run, and what the gate does not catch.
-- [EVIDENCE.md](EVIDENCE.md) — the model type, the search, the certificate shapes, the map
-  of what holds up each answer, and the limits.
-- [SCAN-HOOK.md](SCAN-HOOK.md) — the banned constructs by file class, what the scan cannot
-  see, and how to add a rule.
-- [GUARD.md](GUARD.md) — how the guard decides, the roles, the rules as built, diagnosing a
-  decision, and what the guard does not stop.
-- [SETTINGS.md](SETTINGS.md) — the hooks, environment and permissions in
-  `workspace/.claude/settings.local.json`, and when they load.
-- [CONTAINER.md](CONTAINER.md) — the container image, the root goals, CI, and what was
-  checked without Docker.
-- [workspace/CLAUDE.md](workspace/CLAUDE.md) — what every Claude Code session in the
-  workspace reads: only the gate decides, the tools say who acts next, where things are.
-- [workspace/CONTRIBUTING.md](workspace/CONTRIBUTING.md) — for people who change the kit:
-  the layout, the make goals, the conventions of the tooling, and how the tests hold the
-  agents, commands and skills to the tools.
-- [workspace/.claude/skills/factory-flow/SKILL.md](workspace/.claude/skills/factory-flow/SKILL.md)
-  — the main session's reference: every tool line, the agents' prompts, the person's steps.
-- [workspace/.claude/factory/README.md](workspace/.claude/factory/README.md) — the file
-  formats, every tool with its usage line and exit codes, and the fault lists.
-
-The structure of this repository follows
+The diagram is drawn by `node docs/how-it-works.mjs`, in one file per GitHub theme. The
+structure of this repository follows
 [gojko/lights-on-software-factory](https://github.com/gojko/lights-on-software-factory).
