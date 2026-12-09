@@ -18,7 +18,7 @@ Whether work is done is the gate's line; what must be true is the person's word.
 | `FAIL <id> <detail>` | the gate, `make build`, `make check-spec`, `connect.ts`, `ask.ts`, `evidence.ts` | it failed; the detail names file, line and column. The first `FAIL` line is the one to act on: later ones often follow from it |
 | `VERDICT green`, `VERDICT red` | the three gate goals, then `verdict file: <path>` | the verdict. No other line is one: not an exit code, not a verdict file, not an agent's word |
 | `ok observe `, `OBSERVE refused (` | `observe.ts`, the production harness | it wrote `connect/observed.json`, at the commit it names or `with no commit recorded`; or the abstraction hides state or the step is not deterministic, and nothing was written: a finding for the person |
-| `OBSERVED-RERUN pass`, `OBSERVED-RERUN fail` | `make observed-rerun`, `make report`, the final gate | whether the harness, run again, writes `connect/observed.json` byte for byte. A connect verdict says something about production only beside a pass |
+| `OBSERVED-RERUN pass`, `OBSERVED-RERUN fail` | `make observed-rerun`, `make report`, the component gates, the final gate | whether the harness, run again, writes `connect/observed.json` byte for byte. A connect verdict says something about production only beside a pass |
 | `BLOCKED <id> <detail>; next: the …` | `read-back.ts status`, `freeze.ts`, `rows.ts check` | approval is blocked until the one named acts |
 | `REFUSED <what> <fact>; next: the …` | `read-back.ts`, `freeze.ts`, `new-component.ts`, `rows.ts`, `probe.ts` | nothing was written; the one named acts |
 | `note goal <N> …` | `read-back.ts status`, `rows.ts generate`, `probe.ts` | information: a reading of a goal factory.json does not list, or a goal with no check in `Check.lean`, which no row and no probe covers |
@@ -33,7 +33,8 @@ Whether work is done is the gate's line; what must be true is the person's word.
 | `EVIDENCE written for `, `EVIDENCE not written: ` | `make evidence` | the search tool's claims, before Lean checked them |
 | `REPORT clean`, `REPORT not clean`, `not clean: ` | `make report` | what the report says; it is written either way |
 | `CONTRACTS pass (`, `CONTRACTS fail (` | `connect.ts contracts` | whether each assumption has a contract test file |
-| `FINAL GATE green:`, `FINAL GATE red:` | `make factory-final-gate` | the closing line of the goal CI runs |
+| `COMPONENT GATES green:`, `COMPONENT GATES red:` | `make factory-component-gates` | the closing line of the gates at the paranoid level for every frozen component, with the observed re-run where there is an observed step. The one goal for all components a gate agent may run |
+| `FINAL GATE green:`, `FINAL GATE red:` | `make factory-final-gate` | the closing line of the final gate, which CI and the person run, never an agent: it takes about ten minutes, and one Bash command stops at ten |
 
 A gate's `FAIL` line names its check and not who acts; `/gate` has a table of every check with who
 acts next. A gate goal with no `VERDICT` line could not run: that is neither green nor red.

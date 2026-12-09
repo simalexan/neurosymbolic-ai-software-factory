@@ -88,7 +88,7 @@ The hook takes the role from `agent_type`:
 | :-- | :-- | :-- |
 | absent | main session | asked before a freeze, a resolution, an answer to a row of behaviour, the production harness, and a shell command that names a frozen file, a record or a file of the observed step that one tool writes; runs `rows.ts generate`, `ask` and `check` with no prompt |
 | `factory-reader` | reader | reads only inside `<transient>/readback/`; runs nothing, writes nothing |
-| `factory-gate` | gate agent | runs only the four gate goals (the three gates and the final gate), from the workspace root; writes nothing |
+| `factory-gate` | gate agent | runs only the four gate goals (the three gates of one component, and the component gates of every frozen one), from the workspace root; never the final gate; writes nothing |
 | `factory-breaker` | breaker | writes only inside `<transient>/breaker/` |
 | `factory-writer` | writer | runs its own goals and eight of the kit's tools with no prompt |
 | any other name that starts with `factory-` | a factory agent | every rule that binds all factory agents |
@@ -121,7 +121,7 @@ In order. The id is what a denial names: `factory-guard <id>: <reason>`.
 | 1 | `reader-runs-nothing` | `factory-reader` | Bash, write tools | deny | every Bash, Edit and Write |
 | 2 | `reader-reads-the-bundle` | `factory-reader` | Read, Grep, Glob | allow or deny | allowed when every reading of the path lies inside `<transient>/readback/`; denied everywhere else, and for a pattern that can leave the folder |
 | 3 | `gate-writes-nothing` | `factory-gate` | write tools | deny | every Edit and Write |
-| 4 | `gate-runs-gate-goals` | `factory-gate` | Bash | allow or deny | allowed when the whole command is `make factory-proof-gate COMPONENT=<name>`, `make factory-evidence-gate COMPONENT=<name>`, `make factory-connect-gate COMPONENT=<name>` (each may add `PARANOID=1`) or `make factory-final-gate`, run from the workspace root; everything else denied |
+| 4 | `gate-runs-gate-goals` | `factory-gate` | Bash | allow or deny | allowed when the whole command is `make factory-proof-gate COMPONENT=<name>`, `make factory-evidence-gate COMPONENT=<name>`, `make factory-connect-gate COMPONENT=<name>` (each may add `PARANOID=1`) or `make factory-component-gates`, run from the workspace root; everything else denied, `make factory-final-gate` among it: the final gate takes about ten minutes, and an agent's Bash command stops at ten |
 | 5 | `frozen-file` | everyone | write tools | deny | a file listed in a component's `frozen.sha256`; also `Spec.lean`, `factory.json`, `goals.md` and `world.md` of any component that has a `frozen.sha256` |
 | 6 | `record-file` | everyone | write tools | deny | `frozen.sha256`, `approval.json`, `readback.json` and `rows.json` anywhere under `components/`, existing or not; the lock `.readback.lock` and the drafts `.<name>.draft` of the tools that write them |
 | 7 | `output-file` | everyone | write tools | deny | `connect/observed.json`, which only `observe.ts` writes, and `Observed.lean`, which only `connect.ts observed` writes, of every component folder, existing or not |
@@ -278,7 +278,7 @@ not observed.
   `ROWS_SESSION` in `.claude/factory/src/guard/shell/runs.ts`.
 - **The goal names.** The guard matches `build`, `evidence`, `check-spec`, `freeze`,
   `kit-freeze`, `factory-proof-gate`, `factory-evidence-gate`, `factory-connect-gate`,
-  `observed-rerun` and `factory-final-gate` letter for letter. Rename a goal in the `makefile`
+  `observed-rerun` and `factory-component-gates` letter for letter. Rename a goal in the `makefile`
   and the rule stops matching.
 - **The workspace.** The guard guards the workspace its own file sits in. The hook's input
   and environment cannot move it.
@@ -318,11 +318,13 @@ Say this to anyone who reads a denial as a proof:
 - **A verdict file written by hand** in the transient directory, which agents may write
   to. That is why `make report` runs the gates itself and reads no verdict file it finds.
 - **Production code run inside a goal.** `make report` on a component with an observed step,
-  and `make factory-final-gate`, run the observed re-run in their recipes, and so the
-  component's adapter and production code. The guard sees the goal, not the recipe: the gate
-  agent runs the final gate without a prompt, as it runs the tests, which load the sample's
-  `tools/model.ts`. For the sample the code is the stand-in in
-  `components/bell/connect/production/`, which a writer may write.
+  `make factory-component-gates` and `make factory-final-gate` run the observed re-run in
+  their recipes, and so the component's adapter and production code. The guard sees the goal,
+  not the recipe: the gate agent runs the component gates without a prompt. No rule allows any
+  of the three to another agent, and none allows the final gate to any agent: CI and the
+  person run it. The tests, which the final gate runs, load the sample's `tools/model.ts`.
+  For the sample the code is the stand-in in `components/bell/connect/production/`, which a
+  writer may write.
 - **A person who confirms.** An ask is a question, and the freeze tool and `rows.ts` record
   the name they are given. Nor does the guard see whether a row was asked blind: the session
   could put a verdict into the question. The tools write none where it could be read first.

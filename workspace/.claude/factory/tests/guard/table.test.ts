@@ -153,15 +153,15 @@ test("factory-reader: every Bash, Edit and Write is denied, also inside the bund
   });
 });
 
-test("factory-gate: Bash only for the three gate goals, run from the workspace root", () => {
+test("factory-gate: Bash only for the three gate goals and the component gates, run from the workspace root", () => {
   withWorkspace((f) => {
     const allowed = [
       "make factory-proof-gate COMPONENT=bell",
       "make factory-evidence-gate COMPONENT=bell",
       "make factory-proof-gate COMPONENT=bell PARANOID=1",
       "make factory-evidence-gate PARANOID=1 COMPONENT=my-component-2",
-      "make factory-final-gate",
-      "  make factory-final-gate  ",
+      "make factory-component-gates",
+      "  make factory-component-gates  ",
     ];
     for (const command of allowed) assert.equal(bash(f, command, GATE), "allow:gate-runs-gate-goals", command);
 
@@ -176,29 +176,51 @@ test("factory-gate: Bash only for the three gate goals, run from the workspace r
       "make factory-proof-gate COMPONENT=bell && make freeze COMPONENT=bell",
       "make factory-proof-gate COMPONENT=bell; true",
       "make factory-proof-gate COMPONENT=bell\nrm -rf components",
-      "make -f /tmp/other.mk factory-final-gate",
+      "make -f /tmp/other.mk factory-component-gates",
+      "make factory-component-gates COMPONENT=bell",
+      "make factory-component-gates PARANOID=1",
+      "make factory-component-gates | tail -3",
+      "make factory-component-gates && make factory-final-gate",
+      "make factory-component-gate",
+      "make factory-final-gate",
+      "  make factory-final-gate  ",
       "make factory-final-gate COMPONENT=bell",
-      "make factory-final-gate PARANOID=1",
       "make test",
+      "make test-lean",
       "make evidence COMPONENT=bell",
       "make",
       "ls",
       "node .claude/factory/bin/gate.ts proof bell",
-      "cd components/bell && make factory-final-gate",
+      "cd components/bell && make factory-component-gates",
       "",
     ];
     for (const command of refused) assert.equal(bash(f, command, GATE), "deny:gate-runs-gate-goals", JSON.stringify(command));
     // `make` reads the makefile of the folder it is run in.
-    assert.equal(bash(f, "make factory-final-gate", { ...GATE, cwd: f.root }), "deny:gate-runs-gate-goals");
-    assert.equal(bash(f, "make factory-final-gate", { ...GATE, cwd: f.bell }), "deny:gate-runs-gate-goals");
-    assert.equal(bash(f, "make factory-final-gate", { ...GATE, cwd: join(f.workspace, ".claude") }), "deny:gate-runs-gate-goals");
-    assert.equal(bash(f, "make factory-final-gate", { ...GATE, cwd: null }), "deny:gate-runs-gate-goals");
-    // The writer has an allowance of its own for the two component gates, never for the final gate;
-    // for everyone else the guard says nothing.
+    assert.equal(bash(f, "make factory-component-gates", { ...GATE, cwd: f.root }), "deny:gate-runs-gate-goals");
+    assert.equal(bash(f, "make factory-component-gates", { ...GATE, cwd: f.bell }), "deny:gate-runs-gate-goals");
+    assert.equal(bash(f, "make factory-component-gates", { ...GATE, cwd: join(f.workspace, ".claude") }), "deny:gate-runs-gate-goals");
+    assert.equal(bash(f, "make factory-component-gates", { ...GATE, cwd: null }), "deny:gate-runs-gate-goals");
+    // The writer has an allowance of its own for the two component gates, never for the component
+    // gates or the final gate, which run the observed re-run in their recipes; no other rule allows
+    // either of them to anyone.
     assert.equal(bash(f, "make factory-proof-gate COMPONENT=bell", WRITER), "allow:writer-runs-kit-tools");
-    assert.equal(bash(f, "make factory-final-gate", WRITER), "none");
+    for (const command of ["make factory-component-gates", "make factory-final-gate"]) {
+      for (const caller of [WRITER, BREAKER, OTHER_FACTORY, OTHER_AGENT, MAIN]) assert.equal(bash(f, command, caller), "none", `${command} ${JSON.stringify(caller)}`);
+      assert.equal(bash(f, command, READER), "deny:reader-runs-nothing", command);
+    }
     assert.equal(bash(f, "make factory-proof-gate COMPONENT=bell", BREAKER), "none");
     assert.equal(bash(f, "make factory-proof-gate COMPONENT=bell", MAIN), "none");
+  });
+});
+
+test("factory-gate: denied the final gate, which runs past an agent's ten minutes, and allowed the component gates in its place", () => {
+  withWorkspace((f) => {
+    assert.equal(bash(f, "make factory-final-gate", GATE), "deny:gate-runs-gate-goals");
+    assert.equal(bash(f, "make factory-component-gates", GATE), "allow:gate-runs-gate-goals");
+    const reason = outcome(f, "Bash", { command: "make factory-final-gate" }, GATE)?.reason ?? "";
+    assert.match(reason, /`make factory-component-gates`/);
+    assert.match(reason, /the final gate is for CI and the person/);
+    assert.doesNotMatch(reason, /`make factory-final-gate`/);
   });
 });
 

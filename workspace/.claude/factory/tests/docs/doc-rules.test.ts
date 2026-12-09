@@ -45,7 +45,7 @@ test("a make line is read with its goal and its variables, and a goal nobody has
     { goal: "freeze", variables: ["COMPONENT=a", 'APPROVED_BY="A B"'] },
   ]);
   assert.deepEqual(unknown(makeGoals(text), ["factory-proof-gate", "freeze"]), ["factory-prove-gate"]);
-  assert.deepEqual(makeGoals("`The goal to run: make factory-final-gate`"), ["factory-final-gate"]);
+  assert.deepEqual(makeGoals("`The goal to run: make factory-component-gates`"), ["factory-component-gates"]);
   assert.deepEqual(makeGoals("`make: *** [report] Error 1`"), []);
 });
 

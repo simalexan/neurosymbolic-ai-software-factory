@@ -66,6 +66,8 @@ test("factory-writer: nothing rides along with an allowed command, and nothing n
       "make -C components/bell build COMPONENT=bell",
       "gmake build COMPONENT=bell",
       "make factory-final-gate",
+      // The gate agent's goal: it runs the observed re-run in its recipe.
+      "make factory-component-gates",
       // Other tools, and the allowed tools started another way.
       `${BIN}/report.ts bell --proof x.json`,
       `${BIN}/gate.ts proof bell`,
@@ -127,8 +129,9 @@ test("the allowance is the writer's alone", () => {
       assert.equal(bash(f, command, { agent: "general-purpose" }), "none", command);
       assert.equal(bash(f, command, READER), "deny:reader-runs-nothing", command);
     }
-    // The gate agent keeps its own three goals and nothing else.
+    // The gate agent keeps its own four goals and nothing else.
     assert.equal(bash(f, "make factory-proof-gate COMPONENT=bell", GATE), "allow:gate-runs-gate-goals");
+    assert.equal(bash(f, "make factory-component-gates", GATE), "allow:gate-runs-gate-goals");
     assert.equal(bash(f, "make build COMPONENT=bell", GATE), "deny:gate-runs-gate-goals");
     assert.equal(bash(f, `${BIN}/scan.ts components/bell/Impl.lean`, GATE), "deny:gate-runs-gate-goals");
   });

@@ -68,7 +68,7 @@ The scan is the one exception among the early layers. See the next section.
 | The guard | a hook, before a tool call of Claude Code | an agent's edit of a frozen file or a record; an edit of `connect/observed.json` or `Observed.lean` by anyone; a freeze, a resolution, an answer to a row or a run of the production harness without the person; `rows.ts` run by an agent; a reader that reads outside its bundle | no |
 | The scan | a hook after an edit; `make build`; the freeze; the gate's `scan` check | a banned construct, by its spelling: a hole in a proof, an axiom, compiled evaluation, the kernel switched off, new syntax, code that runs while a file compiles | for one class, yes: see below |
 | Hashes and records | the gate's `layout`, `manifest`, `frozen`, `approval`, `sentences`, `table`, `observed` and `frozen-after` checks | a goal file edited after approval; a record rewritten to match; a file the folder may not hold; a lakefile of the component's own; `Observed.lean` or `connect/observed.json` edited by hand; an abstraction changed without the person; a file that changes while the gate runs | yes |
-| The observed re-run | `make observed-rerun`, `make report`, the final gate | a `connect/observed.json` that the harness at the recorded commit (or on the working tree, when none is recorded) does not write | for the connect gate's claim about production, yes |
+| The observed re-run | `make observed-rerun`, `make report`, the component gates, the final gate | a `connect/observed.json` that the harness at the recorded commit (or on the working tree, when none is recorded) does not write | for the connect gate's claim about production, yes |
 | The gate's own build | `build` | a proof that does not compile; a warning, which is how a plain `sorry` shows; a planted compiled file, cache or manifest | yes |
 | The audit | the auditor's lines, `obligation:<id>` to `tables` | a theorem that is not exactly the approved statement; an axiom outside the three; a declaration the kernel never saw (`replay`); compiled code made to differ from the proven definition (`flags`, `tables`); an import from outside | yes |
 | The kernel again | `kernel`, through `leanchecker` | a declaration that was admitted without the kernel | yes |
@@ -207,8 +207,9 @@ break Lean's tooling before the kit was built. Nothing here is softened.
 - **The production harness runs production's code**, through the component's adapter, in its
   own process with the caller's rights. The guard refuses `observe.ts` and
   `make observed-rerun` to every factory agent and asks the person in the main session; it does
-  not see the re-run inside `make report` and `make factory-final-gate`, which a gate agent may
-  run. For the sample that code is `components/bell/connect/production/`, which a writer may
+  not see the re-run inside `make report`, `make factory-component-gates` and
+  `make factory-final-gate`. A gate agent may run the component gates; no agent runs the final
+  gate. For the sample that code is `components/bell/connect/production/`, which a writer may
   write, as it may write `tools/model.ts`.
 - **A damaged compiled module can crash the auditor.** A truncated one did. A crafted one
   was not explored. The exporter of the paranoid level loads the component's compiled
@@ -331,13 +332,16 @@ break Lean's tooling before the kit was built. Nothing here is softened.
 
 ### Never run
 
-- **Linux.** Everything was run on one Mac: macOS on arm64, Node 24.15, GNU Make 3.81.
-  Nothing of the kit ran on Linux: not the tests, not a gate, not the independent kernels
-  inside bubblewrap.
+- **Linux, beyond one CI run.** Everything else was run on one Mac: macOS on arm64, Node 24.15,
+  GNU Make 3.81. On Linux, the fast tests and the Lean-running tests passed once, in CI's old
+  layout of one job on GitHub's Ubuntu runner, on commit 7e3ab56. Neither
+  `make factory-final-gate` nor `make factory-component-gates` has been seen to pass there.
 - **The container.** The image was never built and no container goal was run
   ([CONTAINER.md](CONTAINER.md#what-was-checked-and-what-was-not)).
-- **CI.** `.github/workflows/gates.yml` has never run. A red run stops a merge only when
-  the repository's branch protection requires it.
+- **CI as it is now.** `.github/workflows/gates.yml` now runs the final gate as parallel
+  jobs; that layout has not run. The old layout of one job ran once, on 7e3ab56
+  ([CONTAINER.md](CONTAINER.md#ci)). A red run stops a merge only when the repository's branch
+  protection requires it.
 - **The hooks in a live session.** Neither the guard nor the scan hook was seen at work
   in Claude Code. Their tests feed them an input of the documented shape. Not known:
   whether Claude Code reports each agent under the name the guard matches, in which case
@@ -361,15 +365,17 @@ break Lean's tooling before the kit was built. Nothing here is softened.
   library was measured to about 5,000 states in its tests and once by hand near 20,000.
   Each Lean process of a component build is capped at 4,096 MB, and the gate's time limits
   are an hour and more.
-- **The final gate in ten minutes.** `make factory-final-gate` was last run to its end after
-  the behaviour rows and the probe were added, with the cheat suite at 124 cases and 8 known
-  limits and thirteen areas of Lean-running tests. Run the way the goal ran them before, the
-  Lean-running tests alone took about 12 minutes: past the limit. Nothing was taken out to
-  bring it back. The slowest areas (`gate`, `cheats`, `audit`, `rows`) start first; the cheat
-  suite's files run in one process and share one queue of gate runs, and the gate area runs two
-  files side by side; the gates at the paranoid level and the observed re-run run beside the
-  Lean-running tests, after the type check and the fast tests, instead of after them. The final
-  gate then took 8 minutes 16 seconds on the arm64 Mac, ending `FINAL GATE green`, with little
-  else running. A gate agent has ten minutes for one command, so the margin is under two
-  minutes on that machine, and a busy machine can take it past the limit: run the final gate
-  in CI, or in a terminal of your own.
+- **The final gate by an agent.** No agent runs `make factory-final-gate`. It was run to its
+  end after the behaviour rows and the probe were added, with the cheat suite at 124 cases and
+  8 known limits and thirteen areas of Lean-running tests. Run the way the goal ran them before,
+  the Lean-running tests alone took about 12 minutes. Nothing was taken out to bring it down.
+  The slowest areas (`gate`, `cheats`, `audit`, `rows`) start first; the cheat suite's files
+  run in one process and share one queue of gate runs, and the gate area runs two files side by
+  side; the gates at the paranoid level and the observed re-run run beside the Lean-running
+  tests, after the type check and the fast tests, instead of after them. On the arm64 Mac the
+  final gate then took 8 minutes 16 seconds when an agent ran it, and 9 minutes 44 seconds and
+  10 minutes 13 seconds when the main session ran it with only light work beside it; each run
+  ended `FINAL GATE green`. An agent's Bash command stops at ten minutes, so the final gate does
+  not fit in one: CI runs it, split into jobs, and the person runs it in a terminal of their
+  own. The gate agent runs `make factory-component-gates`, the same gates and re-runs without
+  the tests, which takes well under a minute on the sample `bell`.

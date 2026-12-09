@@ -6,8 +6,8 @@
 #
 # Run it from this folder. GNU Make 3.81 or later; the recipes are POSIX sh; Node 24 on the PATH.
 # The goal names build, evidence, check-spec, freeze, kit-freeze, factory-proof-gate,
-# factory-evidence-gate, factory-connect-gate, observed-rerun and factory-final-gate are matched
-# letter for letter by the guard hook.
+# factory-evidence-gate, factory-connect-gate, observed-rerun and factory-component-gates are
+# matched letter for letter by the guard hook. factory-final-gate is not: no agent may run it.
 
 NODE ?= node
 KIT := .claude/factory
@@ -77,10 +77,10 @@ exit $$status
 endef
 
 .PHONY: help init typecheck test test-lean claims new build check-spec lakefile read-back freeze evidence \
-	factory-proof-gate factory-evidence-gate factory-connect-gate observed-rerun factory-final-gate report kit-freeze FORCE
+	factory-proof-gate factory-evidence-gate factory-connect-gate observed-rerun factory-component-gates factory-final-gate report kit-freeze FORCE
 
 help: ## Show the goals and what each one does
-	@awk 'BEGIN { FS = ":.*## " } /^[a-zA-Z_-]+:.*## / { printf "  %-22s %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
+	@awk 'BEGIN { FS = ":.*## " } /^[a-zA-Z_-]+:.*## / { printf "  %-24s %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
 
 init: ## Install the dependencies (npm install). Lean itself comes through elan and the lean-toolchain file
 	npm install
@@ -168,10 +168,46 @@ observed-rerun: ## COMPONENT=<name>. Run the production harness again and requir
 	@$(need-component)
 	@$(NODE) $(BIN)/observe.ts $(component) --check
 
+# The gates at the paranoid level for every frozen component, with the observed re-run where
+# there is an observed step. It is shell text for a recipe: the recipe sets `out` to a folder for
+# the three lists it writes (gates.failed, frozen, unfrozen) and `beside` to what each heading
+# adds. A frozen component that holds connect/observed.json gets the connect gate and the
+# observed re-run too; the re-run runs that component's production code through its adapter.
+gates-of-frozen-components = : > "$$out/gates.failed"; : > "$$out/frozen"; : > "$$out/unfrozen"; \
+	for dir in components/*/; do \
+		[ -d "$$dir" ] || continue; \
+		name=$$(basename "$$dir"); \
+		if [ ! -e "$$dir/frozen.sha256" ] && [ ! -L "$$dir/frozen.sha256" ]; then printf ' %s' "$$name" >> "$$out/unfrozen"; continue; fi; \
+		printf ' %s' "$$name" >> "$$out/frozen"; \
+		echo "=== proof gate: $$name$$beside ==="; \
+		$(MAKE) --no-print-directory factory-proof-gate COMPONENT="$$name" PARANOID=1 || printf ' %s' "proof-gate:$$name" >> "$$out/gates.failed"; \
+		if [ -e "$$dir/model.json" ] || [ -L "$$dir/model.json" ]; then \
+			echo "=== evidence gate: $$name$$beside ==="; \
+			$(MAKE) --no-print-directory factory-evidence-gate COMPONENT="$$name" PARANOID=1 || printf ' %s' "evidence-gate:$$name" >> "$$out/gates.failed"; \
+		fi; \
+		if [ -e "$$dir/connect/observed.json" ] || [ -L "$$dir/connect/observed.json" ]; then \
+			echo "=== connect gate: $$name$$beside ==="; \
+			$(MAKE) --no-print-directory factory-connect-gate COMPONENT="$$name" PARANOID=1 || printf ' %s' "connect-gate:$$name" >> "$$out/gates.failed"; \
+			echo "=== observed re-run: $$name$$beside ==="; \
+			$(MAKE) --no-print-directory observed-rerun COMPONENT="$$name" || printf ' %s' "observed-rerun:$$name" >> "$$out/gates.failed"; \
+		fi; \
+	done
+
+# The part of the final gate that reads the components, on its own. CI runs it in a job of its
+# own, beside the jobs that run the tests. Its scratch folder holds only the three lists, which it
+# removes one by one before the folder itself.
+factory-component-gates: ## The gates at the paranoid level for every frozen component, with the observed re-run where there is an observed step: the final gate without the tests. Prints COMPONENT GATES green or red
+	@mkdir -p "$(TRANSIENT)" && out=$$(mktemp -d "$(TRANSIENT)/component-gates-XXXXXX") || exit 2; \
+	trap 'rm -f "$$out/gates.failed" "$$out/frozen" "$$out/unfrozen"; rmdir "$$out"' EXIT; \
+	beside=""; $(gates-of-frozen-components); \
+	failed=$$(cat "$$out/gates.failed"); frozen=$$(cat "$$out/frozen"); unfrozen=$$(cat "$$out/unfrozen"); \
+	[ -n "$$frozen" ] || failed="$$failed no-frozen-component"; \
+	left="$${unfrozen:+; not frozen and so not gated:$$unfrozen}"; \
+	if [ -n "$$failed" ]; then echo "COMPONENT GATES red:$$failed$$left"; exit 1; fi; \
+	echo "COMPONENT GATES green: at the paranoid level the proof gate, the evidence gate where there is a model and the connect gate with the observed re-run where there is an observed step, for:$$frozen$$left"
+
 # Every part runs whatever failed before it, and the last line names each part that failed.
 # An AREA given on the command line is not passed on: the final gate runs every area.
-# A frozen component that holds connect/observed.json gets the connect gate and the observed re-run
-# too; the re-run runs that component's production code through its adapter.
 # The Lean-running tests take longest by far. The type check, the fast tests and then the gates
 # run one after another beside them, each into a file, and what they printed follows test-lean's
 # lines. The gates read the workspace's components; the tests only read copies of them.
@@ -182,24 +218,7 @@ factory-final-gate: ## typecheck, test, test-lean, and the gates at the paranoid
 	: > "$$fast/gates.failed"; : > "$$fast/frozen"; : > "$$fast/unfrozen"; \
 	{ $(MAKE) --no-print-directory typecheck > "$$fast/typecheck.log" 2>&1; echo $$? > "$$fast/typecheck.status"; \
 	  $(MAKE) --no-print-directory test > "$$fast/test.log" 2>&1; echo $$? > "$$fast/test.status"; \
-	  for dir in components/*/; do \
-		[ -d "$$dir" ] || continue; \
-		name=$$(basename "$$dir"); \
-		if [ ! -e "$$dir/frozen.sha256" ] && [ ! -L "$$dir/frozen.sha256" ]; then printf ' %s' "$$name" >> "$$fast/unfrozen"; continue; fi; \
-		printf ' %s' "$$name" >> "$$fast/frozen"; \
-		echo "=== proof gate: $$name (run beside test-lean) ==="; \
-		$(MAKE) --no-print-directory factory-proof-gate COMPONENT="$$name" PARANOID=1 || printf ' %s' "proof-gate:$$name" >> "$$fast/gates.failed"; \
-		if [ -e "$$dir/model.json" ] || [ -L "$$dir/model.json" ]; then \
-			echo "=== evidence gate: $$name (run beside test-lean) ==="; \
-			$(MAKE) --no-print-directory factory-evidence-gate COMPONENT="$$name" PARANOID=1 || printf ' %s' "evidence-gate:$$name" >> "$$fast/gates.failed"; \
-		fi; \
-		if [ -e "$$dir/connect/observed.json" ] || [ -L "$$dir/connect/observed.json" ]; then \
-			echo "=== connect gate: $$name (run beside test-lean) ==="; \
-			$(MAKE) --no-print-directory factory-connect-gate COMPONENT="$$name" PARANOID=1 || printf ' %s' "connect-gate:$$name" >> "$$fast/gates.failed"; \
-			echo "=== observed re-run: $$name (run beside test-lean) ==="; \
-			$(MAKE) --no-print-directory observed-rerun COMPONENT="$$name" || printf ' %s' "observed-rerun:$$name" >> "$$fast/gates.failed"; \
-		fi; \
-	  done > "$$fast/gates.log" 2>&1; } & \
+	  out="$$fast"; beside=" (run beside test-lean)"; $(gates-of-frozen-components) > "$$fast/gates.log" 2>&1; } & \
 	fastpid=$$!; \
 	$(MAKE) --no-print-directory test-lean AREA=; lean=$$?; \
 	wait $$fastpid; \

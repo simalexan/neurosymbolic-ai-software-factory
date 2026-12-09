@@ -101,7 +101,7 @@ test("usage errors exit 2 and print nothing on stdout", () => {
 
 test("end to end: the same trace through a process, twice the same bytes", () => {
   withWorkspace((f) => {
-    const argv = [BIN, "--workspace", f.workspace, "--agent", "factory-gate", "--tool", "Bash", "make factory-final-gate"];
+    const argv = [BIN, "--workspace", f.workspace, "--agent", "factory-gate", "--tool", "Bash", "make factory-component-gates"];
     const first = spawnSync(process.execPath, argv, { cwd: f.root, env: { ...f.env, PATH: process.env["PATH"] ?? "", TZ: "UTC" }, encoding: "utf8" });
     const second = spawnSync(process.execPath, argv, { cwd: f.workspace, env: { ...f.env, PATH: process.env["PATH"] ?? "", TZ: "Asia/Tokyo", LC_ALL: "de_DE.UTF-8" }, encoding: "utf8" });
     assert.equal(first.status, 0);

@@ -3,8 +3,11 @@
 // caller's rights; and what it writes is the table every connect verdict is about. Production code
 // is no agent's to run unasked: the person runs the harness, or confirms it in the main session.
 //
-// Not covered: `make factory-final-gate` and `make report` run the re-run inside their recipes, and
-// the guard sees the goal, not what its recipe runs (see GUARD.md).
+// Not covered: `make factory-component-gates`, `make factory-final-gate` and `make report` run the
+// re-run inside their recipes, and the guard sees the goal, not what its recipe runs (see
+// GUARD.md). Of the factory agents only the gate agent is allowed one of them, and only
+// `make factory-component-gates` (gate-runs-gate-goals); no rule allows any of the three to
+// another agent.
 import { isFactoryAgent } from "../request.ts";
 import { deny } from "../rulings.ts";
 import { MENTIONS_PRODUCTION, runsProduction } from "../shell/runs.ts";

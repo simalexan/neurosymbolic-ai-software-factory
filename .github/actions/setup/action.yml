@@ -1,0 +1,61 @@
+# What every job of gates.yml needs before it runs a goal: Node 24, the Lean build the workspace
+# pins, checked against the pins, the workspace's dependencies, and on request bubblewrap, which
+# the paranoid level starts every independent kernel in. The versions it checks come from the
+# workflow's env (LEAN_TOOLCHAIN, LEAN_VERSION, LEAN_COMMIT, LAKE_VERSION_LINE).
+name: setup
+description: Node 24, the pinned Lean toolchain, bubblewrap on request, and the workspace's dependencies
+inputs:
+  bubblewrap:
+    description: "'true' to install bubblewrap and let it make user namespaces (the paranoid level needs it)"
+    required: false
+    default: 'false'
+runs:
+  using: composite
+  steps:
+    - name: Node 24
+      uses: actions/setup-node@v7
+      with:
+        node-version: '24'
+        package-manager-cache: false
+
+    - name: Lean, at the version the workspace pins
+      shell: bash
+      run: |
+        test "$(cat workspace/lean-toolchain)" = "$LEAN_TOOLCHAIN"
+        curl -sSfL https://elan.lean-lang.org/elan-init.sh -o "$RUNNER_TEMP/elan-init.sh"
+        sh "$RUNNER_TEMP/elan-init.sh" -y --no-modify-path --default-toolchain none
+        echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+        "$HOME/.elan/bin/elan" toolchain install "$LEAN_TOOLCHAIN"
+
+    - name: The toolchain is the build the gate pins
+      shell: bash
+      run: |
+        lean_version="$(elan run "$LEAN_TOOLCHAIN" lean --version)"
+        lake_version="$(elan run "$LEAN_TOOLCHAIN" lake --version)"
+        echo "$lean_version"
+        echo "$lake_version"
+        case "$lean_version" in
+          "Lean (version $LEAN_VERSION, "*"commit $LEAN_COMMIT"*) ;;
+          *) echo "lean is not the pinned build" >&2; exit 1 ;;
+        esac
+        test "$lake_version" = "$LAKE_VERSION_LINE"
+
+    - name: bubblewrap, allowed to make user namespaces
+      if: inputs.bubblewrap == 'true'
+      shell: bash
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y --no-install-recommends bubblewrap
+        bwrap --version
+        sysctl kernel.apparmor_restrict_unprivileged_userns kernel.unprivileged_userns_clone || true
+        ls /etc/apparmor.d | grep -i bwrap || echo "no AppArmor profile file for bwrap"
+        if [ "$(sysctl -n kernel.apparmor_restrict_unprivileged_userns 2> /dev/null || true)" = "1" ]; then
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+        fi
+        # bwrap with the arguments `lake check` gives it. A failure here says "the sandbox
+        # cannot start on this runner", which is clearer than a red kernel-independent later.
+        make sandbox-probe
+
+    - name: Install the workspace's dependencies
+      shell: bash
+      run: make -C workspace init

@@ -13,19 +13,23 @@ are not your questions.
 
 ## What your prompt gives you
 
-`The goal to run: <command>`, one of these four and no other: the three gate goals and the final
-gate.
+`The goal to run: <command>`, one of these four and no other: the three gate goals of one
+component, and the component gates of every frozen component.
 
 | Command | What it covers |
 | :-- | :-- |
 | `make factory-proof-gate COMPONENT=<name>` | the goals, the proofs and the wrong versions of one component |
 | `make factory-evidence-gate COMPONENT=<name>` | the answers of the search tool for one component |
 | `make factory-connect-gate COMPONENT=<name>` | the goals for production's step as the harness observed it, for one component; it runs no production code |
-| `make factory-final-gate` | the type check, the tooling tests, and the gates at the paranoid level for every frozen component, with the observed re-run where there is an observed step |
+| `make factory-component-gates` | the gates at the paranoid level for every frozen component, with the observed re-run where there is an observed step: the final gate without the tests |
 
-The first three may carry `PARANOID=1`. The final gate's re-run runs a component's production code
-through its adapter; you run it only when your prompt names that goal. A prompt that names no goal, or another one, cannot be
-carried out: run nothing and say so in `blocked`.
+The first three may carry `PARANOID=1`; the last takes nothing. Its re-run runs a component's
+production code through its adapter; you run it only when your prompt names that goal.
+
+The final gate, `make factory-final-gate`, is not yours. On the Mac it was measured on it took
+8 min 16 s, 9 min 44 s and 10 min 13 s, and one command of yours stops at 10 minutes: CI and the
+person run it. A prompt that names it, no goal, or another one cannot be carried out: run nothing
+and say so in `blocked`.
 
 ## What you run
 
@@ -51,13 +55,12 @@ The gate prints `ok <id> <detail>` or `FAIL <id> <detail>` per check, in a fixed
   `Stop.`: `verdict` is `none`.
 - After a red verdict `make` adds a line of its own, such as
   `make: *** [factory-proof-gate] Error 1`. It says only that the gate was red.
-- `make factory-final-gate` runs every part whatever failed before it. After the Lean-running
-  tests' lines come each gate under a line such as
-  `=== proof gate: <name> (run beside test-lean) ===`, and the re-run under
-  `=== observed re-run: <name> (run beside test-lean) ===`, which ends in
-  `OBSERVED-RERUN pass` or `OBSERVED-RERUN fail`. Relay each `VERDICT` line and
-  each `OBSERVED-RERUN` line in order. Its closing line starts with `FINAL GATE green:` or
-  `FINAL GATE red:`.
+- `make factory-component-gates` runs every part whatever failed before it. Each gate comes
+  under a line such as `=== proof gate: <name> ===`, `=== evidence gate: <name> ===` or
+  `=== connect gate: <name> ===`, and the re-run under `=== observed re-run: <name> ===`, which
+  ends in `OBSERVED-RERUN pass` or `OBSERVED-RERUN fail`. Relay each `VERDICT` line and each
+  `OBSERVED-RERUN` line in order. Its closing line starts with `COMPONENT GATES green:` or
+  `COMPONENT GATES red:`; a red one names each part that failed, such as `proof-gate:<name>`.
 - The Read tool is for the verdict file whose path the goal printed, to quote a long line whole.
   You open no component file and no source file.
 
@@ -73,7 +76,7 @@ You write no file. Your answer is the record:
 | `failingChecks` | every line that starts with `FAIL`, in the order printed, word for word; `[]` |
 | `level` | `standard` when the gate printed `ok kernel-independent skipped (standard level)`; `paranoid` when that check ran; `unknown` otherwise |
 | `verdictFile` | the path after `verdict file: `, or each of them in order; `none` |
-| `lastLine` | the last line the command printed, word for word; for the final gate, its `FINAL GATE` line |
+| `lastLine` | the last line the command printed, word for word; for the component gates, its `COMPONENT GATES` line |
 | `blocked` | what stopped the run when there is no `VERDICT` line; otherwise `none` |
 
 Word for word means copied, not retold. A line too long to copy whole is copied from its start,

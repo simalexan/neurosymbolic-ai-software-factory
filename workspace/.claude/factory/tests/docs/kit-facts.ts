@@ -243,6 +243,8 @@ export function fileProblem(token: string): string | null {
  */
 export const QUOTED_OUTPUT: readonly { readonly text: string; readonly in: string }[] = [
   { text: "verdict file: ", in: "makefile" },
+  { text: "COMPONENT GATES green:", in: "makefile" },
+  { text: "COMPONENT GATES red:", in: "makefile" },
   { text: "FINAL GATE green:", in: "makefile" },
   { text: "FINAL GATE red:", in: "makefile" },
   { text: "REPORT not written: the proof gate could not run, so there is no verdict to report", in: "makefile" },

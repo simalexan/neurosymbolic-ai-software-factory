@@ -68,7 +68,9 @@ the gate decide when the work is done.
      │                       gate agent: make factory-connect-gate ─► VERDICT green or red
      ▼
   /report <component>      make report PARANOID=1 ─► REPORT.md
-                           make factory-final-gate, in CI, on every change
+                           make factory-final-gate: CI on every change, or you in a
+                             terminal; never an agent
+                           gate agent, when you ask: make factory-component-gates
 
   /gate <component>        at any red verdict: the first failing check, and who acts next
 ```
@@ -502,12 +504,21 @@ an untested assumption, a bound of the model, production code that is not tied.
 
 **You decide** whether that is acceptable and whether the change ships.
 
-**On every change**, the goal for CI is `make factory-final-gate`: the type check, the
+**On every change**, CI runs the final gate, `make factory-final-gate`: the type check, the
 tooling tests, and the gates at the paranoid level for every frozen component, with the
 observed re-run where there is an observed step. Its closing line starts with
 `FINAL GATE green:` or `FINAL GATE red:` and names each part that failed and each component
-that is not frozen. `.github/workflows/gates.yml` at the
-repository root calls it. That workflow has never run.
+that is not frozen. `.github/workflows/gates.yml` at the repository root splits it into jobs
+that run at the same time: the fast checks, one job per area of Lean-running tests, and
+`make factory-component-gates`. That layout has not run yet; the old layout of one job ran
+once ([CONTAINER.md](CONTAINER.md#ci)).
+
+No agent runs the final gate. On one Mac it took 8 minutes 16 seconds, 9 minutes 44 seconds
+and 10 minutes 13 seconds ([TRUST.md](TRUST.md#never-run)), and an agent's Bash command stops
+at ten minutes. You run it in a terminal of your own. When you ask for the gates of every
+frozen component in the session, a gate agent runs `make factory-component-gates`: the final
+gate without the tests. Its closing line starts with `COMPONENT GATES green:` or
+`COMPONENT GATES red:`. It runs the observed re-run too, and with it production's code.
 
 ## 8. `/gate <component>`
 

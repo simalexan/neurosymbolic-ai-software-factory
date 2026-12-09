@@ -32,7 +32,7 @@ The pieces:
   ([its README](workspace/.claude/factory/lean/README.md)).
 - `.claude/factory/kit.sha256`: the record of the kit's own Lean files.
 - `makefile`: the goals `factory-proof-gate`, `factory-evidence-gate`, `factory-connect-gate`,
-  `observed-rerun`, `factory-final-gate` and `kit-freeze`.
+  `observed-rerun`, `factory-component-gates`, `factory-final-gate` and `kit-freeze`.
 - `.claude/factory/src/rows/`: the behaviour rows. `gate.ts` holds the gate's part (which frozen
   rows it decides again, the `Rows.lean` it renders into its own tree, the build that leaves out
   a row that no longer compiles), `lean.ts` the renderer, `record.ts` the strict reader of the
@@ -121,15 +121,24 @@ The make goals:
   component's production code; it is no gate and prints no `VERDICT` line, but
   `OBSERVED-RERUN pass` or `OBSERVED-RERUN fail`. See
   [the connect gate](#the-connect-gate-and-the-observed-re-run).
-- `factory-final-gate` runs `typecheck`, `test`, `test-lean` and then, for every folder under
-  `components/` that holds a `frozen.sha256`, the proof gate with `PARANOID=1`; when the folder
-  holds a `model.json`, the evidence gate with `PARANOID=1`; and when it holds a
-  `connect/observed.json`, the connect gate with `PARANOID=1` and the observed re-run. Every
-  part runs whatever failed before it. The last line is `FINAL GATE green: …` or
-  `FINAL GATE red: <parts>`, and it names the components that are not frozen and so were not
-  gated. The parts are `typecheck`, `test`, `test-lean`, `proof-gate:<name>`,
+- `factory-component-gates` takes nothing. For every folder under `components/` that holds a
+  `frozen.sha256` it runs the proof gate with `PARANOID=1`; when the folder holds a
+  `model.json`, the evidence gate with `PARANOID=1`; and when it holds a
+  `connect/observed.json`, the connect gate with `PARANOID=1` and the observed re-run. Each
+  comes under a heading such as `=== proof gate: <name> ===` or
+  `=== observed re-run: <name> ===`. Every part runs whatever failed before it. The last line is
+  `COMPONENT GATES green: …` or `COMPONENT GATES red: <parts>`, and it names the components
+  that are not frozen and so were not gated. The parts are `proof-gate:<name>`,
   `evidence-gate:<name>`, `connect-gate:<name>`, `observed-rerun:<name>` and
-  `no-frozen-component`. Its last measured run is under
+  `no-frozen-component`. It is the final gate without the tests, and the one goal for every
+  component that the gate agent may run.
+- `factory-final-gate` runs `typecheck`, `test` and `test-lean`, and beside the Lean-running
+  tests the same gates and re-runs as `factory-component-gates`, under the same headings with
+  ` (run beside test-lean)` added. Every part runs whatever failed before it. The last line is
+  `FINAL GATE green: …` or `FINAL GATE red: <parts>`, with the parts above and `typecheck`,
+  `test` and `test-lean`. It takes about ten minutes, close to or past the ten minutes one Bash
+  command of an agent may run, so CI and the person run it and no agent does. Its measured runs
+  are under
   [the connect gate](#the-connect-gate-and-the-observed-re-run).
 
 ### Exit codes
@@ -154,7 +163,8 @@ its readings were written by the agent that wrote the Lean, and its 14 behaviour
 answered by an agent, every answer and choice marked as an agent's draft, and frozen with
 `DRAFT=1`. No person approved it.
 `turnstile`, the other folder under `components/`, holds a draft `goals.md` and `world.md`
-and nothing else. It is not frozen, so the final gate names it as not gated.
+and nothing else. It is not frozen, so the component gates and the final gate name it as not
+gated.
 
 ## The three gates and the two levels
 
@@ -276,9 +286,13 @@ it. The sample's was frozen again with the kit's own tools under its draft name.
 seconds and 2.7 GB in the prototype's measurement), and calls that carry data (a call
 constructor with an argument cannot be enumerated: the generated `match` does not compile).
 
-**The final gate's time.** `make factory-final-gate` was run as one command on the arm64 Mac
-after the connect gate was added: see the closing figure in
-[TRUST.md](TRUST.md#never-run).
+**The final gate's time.** `make factory-final-gate` was run as one command on the arm64 Mac,
+with the behaviour rows and the probe in the kit, and ended `FINAL GATE green` each time. Run
+by an agent it took 8 minutes 16 seconds; run by the main session, with only light work beside
+it, 9 minutes 44 seconds and 10 minutes 13 seconds. An agent's Bash command stops at ten
+minutes, so no agent runs the final gate: CI runs it, split into jobs, and the person runs it
+in a terminal. The gate agent runs `make factory-component-gates` instead; on the sample `bell`
+it takes well under a minute. More in [TRUST.md](TRUST.md#never-run).
 
 ## The hermetic build
 
@@ -452,9 +466,11 @@ expert users." The check line says so every time, on success and on failure:
 ok kernel-independent the gate exported the 6 component modules with everything they depend on (595 declaration records, axioms propext); it holds all 6 audited theorems; accepted by Lean default, Lean paranoid, con-leche, con-ron, lean4lean, nanoda; run with --inadvisably-no-sandbox: Lake's sandbox needs Linux bubblewrap, so on this machine the checkers ran without one
 ```
 
-**On Linux this check was never run.** The code passes no flag there and the line would end
-`run inside Lake's bubblewrap sandbox`. Whether bubblewrap starts in the container or on a
-CI runner rests on reading, not on a run; see
+**On Linux this check ran once, inside a test.** The code passes no flag there and the line
+ends `run inside Lake's bubblewrap sandbox`. `tests/lean/gate/paranoid.test.ts` holds one
+paranoid run of the sample to that ending, and the Lean-running tests passed on GitHub's Ubuntu
+runner on commit 7e3ab56 ([CONTAINER.md](CONTAINER.md#ci)). Whether bubblewrap starts in the
+container rests on reading, not on a run; see
 [CONTAINER.md](CONTAINER.md#the-sandbox-inside-the-container).
 
 ## How goal statuses and answers are derived
@@ -731,7 +747,8 @@ refused before is a change to what a green verdict means, and belongs in a revie
   kernels, on macOS without a sandbox.
 - **What the search tool claims beside its certificates.** That a count of states is exact
   and that a trace is the shortest are never checked.
-- **Other machines.** Everything here was run on macOS arm64. Linux was not run, so the
-  sandboxed kernels and the container are unverified.
+- **Other machines.** Everything here was run on macOS arm64, apart from the kit's tests,
+  which passed once on GitHub's Ubuntu runner. No gate goal was run by hand on Linux, and the
+  container was never run.
 
 The gate catches mistakes and shortcuts. It is not a sandbox against a determined attacker.

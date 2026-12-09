@@ -80,6 +80,14 @@ make test-lean AREA=sample
 TEST-LEAN pass: 1 area (sample)
 ```
 
+The final gate, `make factory-final-gate`, runs the type check, both test goals and the gates
+of every frozen component at the paranoid level. On the arm64 Mac it took 8 minutes 16 seconds
+when an agent ran it, and 9 minutes 44 seconds and 10 minutes 13 seconds when the main session
+ran it. One Bash command of an agent stops at ten minutes, so no agent runs it: CI does, and
+you do, in a terminal of your own.
+`make factory-component-gates` runs the same gates without the tests; that is the goal a gate
+agent runs for every component at once.
+
 `make help` lists every goal. [workspace/CONTRIBUTING.md](workspace/CONTRIBUTING.md) has
 the list with the variables each one takes.
 
@@ -160,7 +168,8 @@ make factory-proof-gate COMPONENT=bell PARANOID=1
 The line `kernel-independent` then names the kernels that accepted the component: Lean's
 own twice, and `con-leche`, `con-ron`, `lean4lean` and `nanoda`. On macOS it ends with
 `run with --inadvisably-no-sandbox: Lake's sandbox needs Linux bubblewrap, so on this machine the checkers ran without one`.
-On Linux the kernels are meant to run inside bubblewrap. That was never run.
+On Linux the kernels run inside bubblewrap. That ran once, in the Lean-running tests of one CI
+run on GitHub's Ubuntu runner ([CONTAINER.md](CONTAINER.md#ci)).
 
 **A red verdict** looks like this. The other component, `turnstile`, holds only its two
 sentence files:
@@ -277,8 +286,9 @@ also removes the cheat suite, the tests that show what each layer of the gate ca
 
 - Remove `components/turnstile` if you do not build it.
 - The documents and `/report` name `bell` in their examples. Change them when it is gone.
-- `make factory-final-gate` needs at least one frozen component. With none, its closing
-  line names the part `no-frozen-component` and it is red.
+- `make factory-final-gate` and `make factory-component-gates` need at least one frozen
+  component. With none, the closing line of each names the part `no-frozen-component` and is
+  red.
 - Review [workspace/CLAUDE.md](workspace/CLAUDE.md) once your components are there: every
   Claude Code session in the workspace reads it. [workspace/CONTRIBUTING.md](workspace/CONTRIBUTING.md)
   is for whoever changes the kit.

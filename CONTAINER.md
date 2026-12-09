@@ -12,7 +12,7 @@ macOS, is enough.
 > not running on the machine where these files were written, and the CI workflow cannot be
 > run from there either. What was checked without them, and what was not, is listed at the
 > end, under [What was checked, and what was not](#what-was-checked-and-what-was-not).
-> Treat the first `make init` and the first CI run as the test.
+> Treat the first `make init` and the first run of CI's present layout as the test.
 
 ## Quick start
 
@@ -107,8 +107,9 @@ Run them in the repository root. `make` alone, or `make help`, lists them.
   `DOCKER_TTY=`.
 - The other workspace goals have no twin here. Most of them take a `COMPONENT=`: `build`,
   `check-spec`, `read-back`, `freeze`, `evidence`, `factory-proof-gate`,
-  `factory-evidence-gate`, `report`. Run them in `make shell`, or let Claude Code run them
-  in `make claude`.
+  `factory-evidence-gate`, `report`; `factory-component-gates` takes none. Run them in
+  `make shell`, or let Claude Code run them in `make claude`. The final gate is not one for
+  Claude Code: it takes about ten minutes, and an agent's Bash command stops at ten.
 - `root` is for trying a system change, such as a package to add. It mounts nothing and
   its container is removed on exit. Put a change you want to keep into `vm/Dockerfile`.
 
@@ -209,8 +210,8 @@ against a determined attacker.
 
 To keep Docker's defaults, set `DOCKER_SANDBOX_OPTS=` (empty). The standard level of the
 gate does not use `bwrap` and still works. The paranoid level, and with it
-`factory-final-gate`, is then red at `kernel-independent` inside the container, and CI is
-where it runs.
+`factory-component-gates` and `factory-final-gate`, is then red at `kernel-independent` inside
+the container, and CI is where it runs.
 
 ## `node_modules`: host or container
 
@@ -251,14 +252,29 @@ Then run `make docker-image`. An image with the old toolchain turns the gate red
 ## CI
 
 `.github/workflows/gates.yml` runs on every push and every pull request. It does not use
-this image: the runner gets Node 24, elan, the pinned toolchain and bubblewrap directly,
-then runs `make -C workspace init`, `claims`, `test`, `test-lean` and `factory-final-gate`. It uses
-no secret, a token that can only read, and no cache: the gate builds every component from
-nothing by design. It checks out the whole history, because the final gate's observed re-run
-needs the commit a component's `connect/observed.json` records. Its first lines say what it rests on. **It has never run.**
+this image: each runner gets Node 24, elan, the pinned toolchain and, where the paranoid level
+runs, bubblewrap directly. It splits the final gate into jobs that run at the same time.
+Together they are the final gate, and nothing runs twice:
 
-A red run stops a merge only when the repository's branch protection requires the check
-`gates`. That is a setting of the repository on GitHub; no file here can make it.
+- `fast`: the claims check, the type check and the fast tests.
+- One job per area of Lean-running tests, `make test-lean AREA=<area>`, every area at once.
+  The list of areas is read from the folders under `workspace/.claude/factory/tests/lean`, so a
+  new area gets its job without an edit to the workflow.
+- `gates`: `make factory-component-gates`, the gates at the paranoid level for every frozen
+  component, with the observed re-run where there is an observed step.
+
+It uses no secret, a token that can only read, and no cache: the gate builds every component
+from nothing by design. Each job checks out the whole history, because the observed re-run
+needs the commit a component's `connect/observed.json` records. Its first lines say what it
+rests on.
+
+**What has run.** The old layout was one job that ran `make -C workspace init`, `claims`,
+`test`, `test-lean` and `factory-final-gate`, one after another. It ran on GitHub's Ubuntu
+runner on commit 7e3ab56. The fast tests and the Lean-running tests passed; the Lean-running
+tests took 52 minutes in that one job. The layout of jobs above has not run.
+
+A red run stops a merge only when the repository's branch protection requires each of these
+jobs as a check. That is a setting of the repository on GitHub; no file here can make it.
 
 ## Troubleshooting
 
@@ -335,12 +351,15 @@ Not checked:
 - The image was not built, so no line of the Dockerfile has run inside Docker.
 - No container was started: not `init`, `test`, `test-lean`, `factory-final-gate`,
   `shell`, `claude`, `root` or `check-sandbox`.
-- `bwrap` was never started, in a container or on a runner. That the three options of
-  `DOCKER_SANDBOX_OPTS` are enough, and that the step in the workflow is enough on
-  GitHub's runner, rests on reading.
-- The workflow has never run. No step of it has run on Linux.
-- Nothing of the kit has run on Linux: only a Mac was used. The tests, both gates and the
-  independent kernels of the paranoid level have yet to run there.
+- `bwrap` was never started in a container. That the three options of
+  `DOCKER_SANDBOX_OPTS` are enough rests on reading. On GitHub's runner it was started by the
+  Lean-running tests of the one run of the old layout, which passed ([CI](#ci)).
+- The workflow's layout of jobs has never run. Its old layout of one job ran once, on
+  7e3ab56.
+- Of the kit, only the fast tests and the Lean-running tests have run on Linux, in that one
+  run. No gate goal was run there by hand, and neither `make factory-component-gates` nor
+  `make factory-final-gate` has been seen to pass there.
 - `make claude` was not run, and at the time of writing `workspace/package.json` does not
   list Claude Code.
-- The size of the image and the time of a build or of a CI run were not measured.
+- The size of the image and the time of a build were not measured. Of CI, only the old
+  layout's Lean-running tests were timed: 52 minutes in one job.

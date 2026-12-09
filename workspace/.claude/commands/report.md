@@ -59,15 +59,20 @@ there is nothing to report on goals nobody approved; suggest `/freeze <component
 
    It ends in `CLAIMS pass (…)` or `CLAIMS fail (…)`; the report tool refuses a report that fails
    it, so a finding is a fault of the tool.
-4. **On every change**, CI runs `make factory-final-gate`: the type check, the tooling tests, and
-   the gates at the paranoid level for every frozen component, with the observed re-run where
-   there is an observed step. Whether CI runs it is a fact to
-   check: look for `.github/workflows/gates.yml` at the repository root. Run it here only when the
-   person asks, through a `factory-gate`:
+4. **On every change**, CI runs the final gate: the type check, the tooling tests, and the gates
+   at the paranoid level for every frozen component, with the observed re-run where there is an
+   observed step. Whether CI runs it is a fact to check: look for `.github/workflows/gates.yml`
+   at the repository root. No agent runs `make factory-final-gate`: on one Mac it took from
+   8 min 16 s to 10 min 13 s, and one Bash command stops at 10 minutes. The person runs it in a
+   terminal of their own. When the person asks for the gates of every frozen component here,
+   which run the observed re-run too, start a `factory-gate`:
 
    ```
-   The goal to run: make factory-final-gate
+   The goal to run: make factory-component-gates
    ```
+
+   Its closing line starts with `COMPONENT GATES green:` or `COMPONENT GATES red:`. It runs no
+   tests: it is the final gate's part that reads the components, not the final gate.
 
 ## Tell the person
 

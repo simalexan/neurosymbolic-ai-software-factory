@@ -20,7 +20,7 @@ const MAKEFILE = join(WORKSPACE, "makefile");
 /** The goals the brief and its amendments name, in the order the makefile lists them. */
 const GOALS = [
   "help", "init", "typecheck", "test", "test-lean", "claims", "new", "build", "check-spec", "lakefile", "read-back", "freeze", "evidence",
-  "factory-proof-gate", "factory-evidence-gate", "factory-connect-gate", "observed-rerun", "factory-final-gate", "report", "kit-freeze",
+  "factory-proof-gate", "factory-evidence-gate", "factory-connect-gate", "observed-rerun", "factory-component-gates", "factory-final-gate", "report", "kit-freeze",
 ];
 const NEED_COMPONENT = ["new", "build", "check-spec", "lakefile", "read-back", "freeze", "evidence", "factory-proof-gate", "factory-evidence-gate", "factory-connect-gate", "observed-rerun", "report"];
 
@@ -424,6 +424,43 @@ test("test-lean AREA=<area> runs that area alone; with no area at all it fails",
     assert.equal(none.status, 2);
     assert.deepEqual(none.calls, []);
     assert.match(none.stderr, /\*\*\* no area of Lean-running tests under \.claude\/factory\/tests\/lean\.  Stop\./);
+  });
+});
+
+const COMPONENT_GREEN = "COMPONENT GATES green: at the paranoid level the proof gate, the evidence gate where there is a model and the connect gate with the observed re-run where there is an observed step, for:";
+
+test("the component gates: the final gate's gates and re-runs for every frozen component, without the tests, and one closing line", () => {
+  withStub(["alpha"], ({ run, component, transient }) => {
+    component("bell", ["frozen.sha256", "model.json", "connect/observed.json"]);
+    component("lamp", ["frozen.sha256"]);
+    component("turnstile", ["goals.md", "world.md", "connect/observed.json"]);
+    const made = run(["factory-component-gates", "COMPONENT=other", "PARANOID="]);
+    assert.equal(made.status, 0, made.stderr);
+    assert.deepEqual(made.calls, [
+      `${BIN}/gate.ts proof bell --paranoid --json ${transient}/verdicts/bell.proof.json`,
+      `${BIN}/gate.ts evidence bell --paranoid --json ${transient}/verdicts/bell.evidence.json`,
+      `${BIN}/gate.ts connect bell --paranoid --json ${transient}/verdicts/bell.connect.json`,
+      `${BIN}/observe.ts bell --check`,
+      `${BIN}/gate.ts proof lamp --paranoid --json ${transient}/verdicts/lamp.proof.json`,
+    ]);
+    assert.ok(lines(made.stdout).includes("=== proof gate: bell ==="), made.stdout);
+    assert.equal(lines(made.stdout).at(-1), `${COMPONENT_GREEN} bell lamp; not frozen and so not gated: turnstile`);
+  });
+});
+
+test("planted: the component gates are red with no frozen component, and name each part that failed", () => {
+  withStub(["alpha"], ({ run, component }) => {
+    const empty = run(["factory-component-gates"]);
+    assert.notEqual(empty.status, 0);
+    assert.equal(lines(empty.stdout).at(-1), "COMPONENT GATES red: no-frozen-component");
+    component("bell", ["frozen.sha256", "model.json", "connect/observed.json"]);
+    component("lamp", ["frozen.sha256"]);
+    for (const [rule, name] of [["1 gate.ts proof bell", "proof-gate:bell"], ["1 observe.ts bell", "observed-rerun:bell"], ["2 gate.ts proof lamp", "proof-gate:lamp"]] as const) {
+      const made = run(["factory-component-gates"], [rule]);
+      assert.notEqual(made.status, 0, rule);
+      assert.equal(made.calls.length, 5, rule);
+      assert.equal(lines(made.stdout).at(-1), `COMPONENT GATES red: ${name}`, rule);
+    }
   });
 });
 

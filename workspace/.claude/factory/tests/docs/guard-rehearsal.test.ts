@@ -2,7 +2,8 @@
 // command tells somebody to run is put to the guard's own rules, in the role that would run it.
 //
 // CLAIM. When this file passes, in a workspace with one frozen component:
-// - the guard allows the gate agent each goal its definition names, with and without PARANOID=1;
+// - the guard allows the gate agent each goal its definition names, with and without PARANOID=1,
+//   and refuses it the final gate, which the definition names as not its own;
 // - it allows the writer each goal and tool its definition lists as allowed, in the plain form;
 // - it has no rule for the two goals the writer's definition says it has no rule for;
 // - it refuses no command line that a command tells the main session to run, asks the person
@@ -105,6 +106,11 @@ test("the gate agent may run each goal its definition names, with and without PA
   assert.equal(ruling(GATE, "Bash", "make report COMPONENT=sample"), "deny");
   assert.equal(ruling(GATE, "Bash", "make factory-proof-gate COMPONENT=sample | tail -5"), "deny");
   assert.equal(ruling(GATE, "Write", join(workspace, "components", "sample", "Impl.lean")), "deny");
+  // The goal its definition says is not its own: the final gate runs past one command's ten minutes.
+  const notItsOwn = new Set(codeSpans(agent("factory-gate")).filter((span) => span.startsWith("make ") && !goals.includes(span)));
+  assert.deepEqual([...notItsOwn], ["make factory-final-gate"]);
+  assert.equal(ruling(GATE, "Bash", "make factory-final-gate"), "deny");
+  assert.equal(ruling(GATE, "Bash", "make factory-component-gates"), "allow");
 });
 
 test("the writer may run each check of its tasks and each line of its list, in the plain form", () => {

@@ -215,15 +215,26 @@ test("the breaker holds each attack the brief names and stays in its scratch fol
   ]) body("factory-breaker", text, part);
 });
 
-test("the gate agent names the four goals it may run, the three gates and the final gate, and relays word for word", () => {
+test("the gate agent names the four goals it may run, the three gates and the component gates, says the final gate is not its own, and relays word for word", () => {
   const text = agent("factory-gate");
   for (const part of [
-    "`make factory-proof-gate COMPONENT=<name>`", "`make factory-evidence-gate COMPONENT=<name>`", "`make factory-connect-gate COMPONENT=<name>`", "`make factory-final-gate`",
+    "`make factory-proof-gate COMPONENT=<name>`", "`make factory-evidence-gate COMPONENT=<name>`", "`make factory-connect-gate COMPONENT=<name>`", "`make factory-component-gates`",
+    "The final gate, `make factory-final-gate`, is not yours.", "CI and the person run it",
     "word for word", "It repairs nothing and judges nothing", "in the foreground", "`verdict file: <path>`", "`OBSERVED-RERUN pass`",
+    "`COMPONENT GATES green:`", "`COMPONENT GATES red:`",
   ]) body("factory-gate", text, part);
   const gateGoals = GOAL_NAMES.filter((name) => name.startsWith("factory-"));
-  assert.deepEqual(gateGoals, ["factory-proof-gate", "factory-evidence-gate", "factory-connect-gate", "factory-final-gate"], "the makefile's gate goals");
+  assert.deepEqual(gateGoals, ["factory-proof-gate", "factory-evidence-gate", "factory-connect-gate", "factory-component-gates", "factory-final-gate"], "the makefile's gate goals");
   assert.deepEqual(unknown(makeGoals(text), gateGoals), []);
+  // The goals its table offers are the makefile's gate goals without the final gate, in the makefile's order.
+  const offered = tableRows(text).flatMap((cells) => spansOf(cells[0] ?? "")).filter((span) => span.startsWith("make ")).map((span) => span.split(" ")[1] ?? "");
+  assert.deepEqual(offered, gateGoals.filter((name) => name !== "factory-final-gate"));
+  // Each heading it relays is one the component gates' recipe prints.
+  const recipe = makefileText();
+  for (const heading of codeSpans(text).filter((span) => span.startsWith("=== "))) {
+    const fixed = heading.slice("=== ".length, heading.indexOf(": <name> ==="));
+    assert.ok(heading.endsWith(": <name> ===") && recipe.includes(`echo "=== ${fixed}: $$name$$beside ==="`), `the makefile prints no such heading: ${heading}`);
+  }
 });
 
 // ---------------------------------------------------------------------------------------------

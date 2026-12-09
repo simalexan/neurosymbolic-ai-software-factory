@@ -57,7 +57,8 @@ Run them in this folder.
 | `make factory-evidence-gate` | `COMPONENT`, `PARANOID=1` | the evidence gate. Prints `VERDICT green` or `VERDICT red` |
 | `make factory-connect-gate` | `COMPONENT`, `PARANOID=1` | the connect gate: the goals of production's observed step. Prints `VERDICT green` or `VERDICT red`. Runs no production code |
 | `make observed-rerun` | `COMPONENT` | runs the production harness again and requires the bytes of `connect/observed.json`. Runs production code |
-| `make factory-final-gate` | | type check, both test goals, and the gates at the paranoid level for every frozen component, with the observed re-run where there is an observed step; all but the Lean-running tests run one after another beside them |
+| `make factory-component-gates` | | the gates at the paranoid level for every frozen component, with the observed re-run where there is an observed step: the final gate without the tests. Prints `COMPONENT GATES green` or `COMPONENT GATES red`. The one goal for every component that the gate agent may run. Runs production code |
+| `make factory-final-gate` | | type check, both test goals, and the gates at the paranoid level for every frozen component, with the observed re-run where there is an observed step; all but the Lean-running tests run one after another beside them. Prints `FINAL GATE green` or `FINAL GATE red`. CI and the person run it, never an agent |
 | `make report` | `COMPONENT`, `PARANOID=1` | runs the gates afresh, and the observed re-run where there is an observed step, and writes `REPORT.md` from what they printed |
 | `make kit-freeze` | | records the kit's own Lean files in `kit.sha256`, after a deliberate change |
 
@@ -66,9 +67,13 @@ A gate goal prints `VERDICT green` or `VERDICT red`; read that line, not the exi
 turns every failed recipe, red included, into exit 2. The goal writes its verdict file
 under `<transient>/verdicts/`.
 
-The slow goals take minutes: on the machine they were written on `make test-lean` took
-about eight and `make factory-final-gate` about eight and a quarter, and more when the
-machine was busy. Run them in the background and go on working.
+The slow goals take minutes. On the arm64 Mac they were written on, `make test-lean` took
+about eight. `make factory-final-gate` took 8 minutes 16 seconds when an agent ran it, and
+9 minutes 44 seconds and 10 minutes 13 seconds when the main session ran it with only light
+work beside it. An agent's Bash command stops at ten minutes, so no agent runs the final gate:
+CI runs it on every change, and the person runs it in a terminal. An agent runs
+`make factory-component-gates` instead, which on the sample takes well under a minute. Run the
+slow goals in the background and go on working.
 
 ## Changing the tooling
 
@@ -107,7 +112,9 @@ The tooling is TypeScript that Node 24 runs as it is, with no build step.
   `make report COMPONENT=bell` after a change to the kit's Lean files or to the report.
 
 Before handing work back, run `make typecheck`, `make test` and `make test-lean`, and for
-a change that touches a gate also `make factory-final-gate`.
+a change that touches a gate also `make factory-component-gates`. Together they are what the
+final gate runs. A person may run `make factory-final-gate` in a terminal instead; an agent
+never runs it.
 
 ## The agents, the commands and the skills
 

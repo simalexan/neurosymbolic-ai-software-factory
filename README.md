@@ -8,32 +8,40 @@ counts as a pass.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/how-it-works-dark.svg">
-  <img alt="Three lanes: you, the agents and Lean. You write goals in plain words; an agent writes them in Lean; a fresh reader reads them back; Lean decides rows of behaviour that you answer blind, and the two must agree; you approve and the goals freeze; agents write code and proofs; the gate builds, audits and checks again. Red goes back to the agents. A green verdict says, in the model: every goal proved as approved, only three standard axioms, checked again by Lean's kernel, rows decided as you answered." src="docs/how-it-works-light.svg">
+  <img alt="Six lanes: you, the writer, the reader, the breaker, the gate runner, and Lean. You write goals in plain words; the writer formalizes them in Lean; the reader reads the Lean back, blind; the breaker attacks the goals; Lean decides rows of behaviour that you answer blind, and the two must agree; you approve and the goals freeze; the writer implements and proves; the gate runner runs the gate; Lean's gate builds, audits and checks again. Red goes back to the writer. A green verdict says, in the model: every goal proved as approved, only three standard axioms, checked again by Lean's kernel, rows decided as you answered." src="docs/how-it-works-light.svg">
 </picture>
 
 ## How it works
 
-The neural part proposes. The symbolic part decides.
+The neural part proposes. The symbolic part decides. Four agents do the work, each with
+one job, and the main session runs the tools and asks you; none of them decides anything.
 
 1. **You write the goals in plain words.** A few sentences in `goals.md` about what must
    always or never happen, and in `world.md` what you assume about the world outside.
-2. **An agent writes them in Lean.** `Spec.lean` states each goal as a theorem to prove.
-3. **A fresh reader reads the Lean back.** It never saw your sentences. You compare its
-   reading with what you meant. An agent may block here; it never clears a goal.
-4. **Lean decides rows of behaviour, and you answer them blind.** A row is a short history
+2. **The writer formalizes them** (`factory-writer`). `Spec.lean` states each goal as a
+   theorem to prove.
+3. **The reader reads the Lean back, blind** (`factory-reader`). It gets the Lean with every
+   comment removed and never sees your sentences. You compare its reading with what you
+   meant. Its reading may block a goal; it never clears one.
+4. **The breaker attacks the goals** (`factory-breaker`). It looks for a goal that no code
+   could meet and for one that no wrong code could fail, and backs every finding with a
+   Lean file that compiles.
+5. **Lean decides rows of behaviour, and you answer them blind.** A row is a short history
    of calls, such as "a press, another press, and the bell rings both times". You mark each
    row allowed or forbidden before you see what Lean decides. A goal clears only when Lean
    decides every row the way you did, or when you approve it yourself because it does not
    fit the row form.
-5. **You approve, and the goals freeze.** Their hashes go into a record. The guard stops
+6. **You approve, and the goals freeze.** Their hashes go into a record. The guard stops
    agents from editing a frozen file, and the gate turns red if one changes anyway.
-6. **Agents write the code and the proofs.** First a probe tests each goal on the compiled
+7. **The writer implements and proves.** First a probe tests each goal on the compiled
    code, on every wrong version and with every rule taken out, over every history up to a
    bound. Each counterexample becomes a refutation that Lean's kernel checks.
-7. **The gate decides.** It builds the component from nothing with the pinned Lean. A
+8. **The gate runner runs the gate** (`factory-gate`) and relays its verdict word for word.
+   It repairs nothing and judges nothing.
+9. **Lean's gate decides.** It builds the component from nothing with the pinned Lean. A
    stand-alone auditor compares every compiled theorem with the approved statement and its
    axioms, Lean's kernel checks every proof a second time, and your rows are decided again.
-   Red goes back to the agents.
+   Red goes back to the writer.
 
 There are three gates. The **proof gate** checks the goals. The **evidence gate** checks
 answers to questions such as "can the bell ring twice?": a search tool answers and writes a
@@ -74,10 +82,13 @@ when you report a result.
 ## Where it has run
 
 Everything was built and run on one machine: macOS on arm64, Lean 4.36.0, Node 24.15, GNU
-Make 3.81. The CI workflow has run once, on GitHub's Ubuntu runner: it installed the pinned
-Lean and passed the toolchain check, the sandbox probe and the claims check, then 3 of the
-1,100 fast tests failed, so the Lean tests and the final gate have not yet run on Linux. The
-container image was never built. Neither hook was seen at work in a live Claude Code
+Make 3.81, where `make factory-final-gate` is green. On GitHub's Ubuntu runner the first CI
+run found 3 fast tests that failed only on Linux; after the fix, on commit `7e3ab56`, every
+step up to the final gate passed: the pinned Lean, the toolchain check, the sandbox probe, the
+claims check, the fast tests and all thirteen areas of the Lean-running tests, which took
+52 minutes in one job. CI now runs the final gate as jobs that run at once
+(`.github/workflows/gates.yml`); that layout's first run is its test. The container image was
+never built. Neither hook was seen at work in a live Claude Code
 session, no command or agent definition was run as a slash command or as an agent, and no
 skill was seen loaded.
 
@@ -138,7 +149,8 @@ in Claude Code with eight commands: `/goals`, `/spec`, `/freeze`, `/prove`, `/un
 ├── makefile                     container goals: docker-image, init, claude, shell, test, ...
 ├── docs/                        the diagram above and how-it-works.mjs, which draws it
 ├── vm/Dockerfile                the container image (Debian, Node 24, elan, bubblewrap)
-├── .github/workflows/gates.yml  CI: the tests and the final gate
+├── .github/workflows/gates.yml  CI: the final gate, split into jobs that run at once
+├── .github/actions/setup/       what every CI job installs first: Node, the pinned Lean, ...
 ├── .gitattributes               no line-end conversion: the gate hashes raw bytes
 ├── .gitignore
 └── workspace/                   the project; start Claude Code here

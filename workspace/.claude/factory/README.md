@@ -852,7 +852,8 @@ What each tool writes:
 | `factory-evidence-gate COMPONENT=<name> [PARANOID=1]` | `gate.ts evidence`, with `--json <transient>/verdicts/<name>.evidence.json` |
 | `factory-connect-gate COMPONENT=<name> [PARANOID=1]` | `gate.ts connect`, with `--json <transient>/verdicts/<name>.connect.json` |
 | `observed-rerun COMPONENT=<name>` | `observe.ts <name> --check` |
-| `factory-final-gate` | `typecheck`, `test`, `test-lean`, then for every frozen component the proof gate, the evidence gate where there is a `model.json`, and the connect gate and `observed-rerun` where there is a `connect/observed.json`, the gates with `PARANOID=1`. The last line is `FINAL GATE green: …` or `FINAL GATE red: <parts>` |
+| `factory-component-gates` | for every frozen component the proof gate, the evidence gate where there is a `model.json`, and the connect gate and `observed-rerun` where there is a `connect/observed.json`, the gates with `PARANOID=1`, each under a heading `=== <part>: <name> ===`. The last line is `COMPONENT GATES green: …` or `COMPONENT GATES red: <parts>`. The final gate without the tests, and the one goal for every component the gate agent may run |
+| `factory-final-gate` | `typecheck`, `test`, `test-lean`, and beside `test-lean` the same gates and re-runs as `factory-component-gates`, under headings that add ` (run beside test-lean)`. The last line is `FINAL GATE green: …` or `FINAL GATE red: <parts>`. On the arm64 Mac it took 8 min 16 s run by an agent, and 9 min 44 s and 10 min 13 s run by the main session; an agent's Bash command stops at 10 minutes, so CI and the person run it, never an agent |
 | `report COMPONENT=<name> [PARANOID=1]` | the proof gate, the evidence gate when the component has a `model.json`, and the connect gate and `observe.ts --check` when it has a `connect/observed.json`, into a folder of its own; then `report.ts` with exactly those files |
 | `kit-freeze` | `kit-freeze.ts` |
 

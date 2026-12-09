@@ -1,34 +1,44 @@
 # The gates, on every push and on every pull request (FACTORY.md, step 15): a change that
 # breaks what was proven shows red here. A red run stops a merge only when the repository's
-# branch protection requires this check; that is a setting of the repository, not of this file.
+# branch protection requires these checks; that is a setting of the repository, not of this file.
+# Require every job below: together they are `make factory-final-gate`, split so that its parts
+# run at the same time on separate runners.
 #
-# NOT RUN. This workflow was written on a machine that cannot run it, and it has never run
-# on a runner. Checked without a runner: the file parses as YAML; the tags v7 of both
-# actions exist and take the inputs used here; every flag given to elan-init.sh is in that
-# script; the pin test (the first line of the Lean step) and the whole version step were run
-# on a Mac with the same toolchain, and each fails on a planted wrong value; the make goals
-# called are the ones the builders' brief names for the workspace's makefile. Not checked:
-# any step on a runner, and the Linux side of everything. The first run is the test.
+# The jobs:
+# - fast: the claims check, the type check and the fast tests.
+# - lean (one job per area): `make test-lean AREA=<area>`, for every folder under
+#   workspace/.claude/factory/tests/lean, all areas at once. The list is read from those folders
+#   in the job `areas`, as the makefile reads it, so a new area gets its job without an edit here.
+# - gates: `make factory-component-gates`, the paranoid gates of every frozen component with the
+#   observed re-run where there is an observed step.
+# Nothing runs twice. Locally, `make factory-final-gate` still runs all of it in one goal.
 #
-# The image vm/Dockerfile is not used here: the runner gets the same tools directly.
+# What has run. The first layout was one job that ran the fast tests, then the Lean-running
+# tests, then the final gate, which ran both again. On commit 5e3df64 three fast tests failed on
+# Linux (fixed in 85b0cea). On 7e3ab56 every step up to the final gate passed: the Lean toolchain,
+# the pin check, the sandbox probe, the claims check, the fast tests, and the Lean-running tests,
+# which took 52 minutes in one job on GitHub's runner. The layout below has not run yet: its
+# first run is the test.
+#
+# The image vm/Dockerfile is not used here: the runner gets the same tools directly
+# (.github/actions/setup).
 #
 # What each choice rests on:
 # - elan's installer script, not leanprover/lean-action: by default the action caches .lake
 #   and runs its own `lake build`. The gate replaces both. It builds every component from nothing in
 #   a fresh folder, with Lake's artifact cache off, so there is no .lake to cache, and a
-#   cache would only be a way to hand the gate files it did not build.
+#   cache would only be a way to hand the gate files it did not build. For the same reason no job
+#   caches the toolchain: the gate trusts it by its version strings, and each job downloads it.
 # - No secrets, and the token can only read: a pull request from a fork runs the same steps.
-# - bubblewrap: the final gate runs at the paranoid level, where `lake check` starts every
-#   kernel inside bwrap. ubuntu-latest is Ubuntu 26.04 at the time of writing. Since 24.04
-#   Ubuntu lets a process make a user namespace only when an AppArmor profile says so, and
-#   bwrap then stops with "setting up uid map: Permission denied". The step below turns that
-#   restriction off for the life of the runner. Based on: bubblewrap's own CI, which runs on
-#   ubuntu-latest and sets the same sysctl before its tests (ci/enable-userns.sh in
-#   containers/bubblewrap), and Ubuntu's description of the restriction. That CI tests a
-#   bwrap it builds itself, so it says nothing about an AppArmor profile that Ubuntu may
-#   attach to /usr/bin/bwrap. If the probe still fails, look at the lines the step prints:
-#   such a profile may have to go first (sudo apparmor_parser -R /etc/apparmor.d/<its file>).
-#   That was not tried.
+#   An area's name comes from a folder name, which a pull request can choose, so it reaches the
+#   shell only through an environment variable, and the makefile refuses a name that is not an area.
+# - The whole history in every job: the observed re-run (in the gates job, in the sample's Lean
+#   tests and in one fast test) needs the commit that a component's connect/observed.json records.
+# - bubblewrap: the paranoid level, in the gates job and in some Lean-running tests, starts every
+#   kernel inside bwrap. Since 24.04 Ubuntu lets a process make a user namespace only when an
+#   AppArmor profile says so, and bwrap then stops with "setting up uid map: Permission denied".
+#   The setup action turns that restriction off for the life of the runner, as bubblewrap's own
+#   CI does (ci/enable-userns.sh in containers/bubblewrap). On 7e3ab56 the probe passed.
 
 name: gates
 
@@ -52,71 +62,93 @@ env:
   LAKE_VERSION_LINE: "Lake version 5.0.0-src+611c117 (Lean version 4.36.0)"
 
 jobs:
-  gates:
+  areas:
+    name: the areas of Lean-running tests
     runs-on: ubuntu-latest
-    # A stop for a run that hangs, not a budget. No full run has been timed on a runner.
-    timeout-minutes: 120
+    timeout-minutes: 5
+    outputs:
+      list: ${{ steps.list.outputs.list }}
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: One area per folder under tests/lean
+        id: list
+        run: |
+          list="$(find workspace/.claude/factory/tests/lean -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | sort | jq -R . | jq -sc .)"
+          echo "$list"
+          test "$list" != "[]"
+          echo "list=$list" >> "$GITHUB_OUTPUT"
+
+  fast:
+    name: claims, type check, fast tests
+    runs-on: ubuntu-latest
+    # A stop for a run that hangs, not a budget.
+    timeout-minutes: 30
     steps:
       - name: Check out
         uses: actions/checkout@v7
         with:
           # The steps below run the repository's own code. It gets no token to find.
           persist-credentials: false
-          # The whole history: the final gate's observed re-run needs the commit that a
-          # component's connect/observed.json records, which may be older than this one.
           fetch-depth: 0
 
-      - name: Node 24
-        uses: actions/setup-node@v7
-        with:
-          node-version: '24'
-          package-manager-cache: false
-
-      - name: Lean, at the version the workspace pins
-        run: |
-          test "$(cat workspace/lean-toolchain)" = "$LEAN_TOOLCHAIN"
-          curl -sSfL https://elan.lean-lang.org/elan-init.sh -o "$RUNNER_TEMP/elan-init.sh"
-          sh "$RUNNER_TEMP/elan-init.sh" -y --no-modify-path --default-toolchain none
-          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
-          "$HOME/.elan/bin/elan" toolchain install "$LEAN_TOOLCHAIN"
-
-      - name: The toolchain is the build the gate pins
-        run: |
-          lean_version="$(elan run "$LEAN_TOOLCHAIN" lean --version)"
-          lake_version="$(elan run "$LEAN_TOOLCHAIN" lake --version)"
-          echo "$lean_version"
-          echo "$lake_version"
-          case "$lean_version" in
-            "Lean (version $LEAN_VERSION, "*"commit $LEAN_COMMIT"*) ;;
-            *) echo "lean is not the pinned build" >&2; exit 1 ;;
-          esac
-          test "$lake_version" = "$LAKE_VERSION_LINE"
-
-      - name: bubblewrap, allowed to make user namespaces
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends bubblewrap
-          bwrap --version
-          sysctl kernel.apparmor_restrict_unprivileged_userns kernel.unprivileged_userns_clone || true
-          ls /etc/apparmor.d | grep -i bwrap || echo "no AppArmor profile file for bwrap"
-          if [ "$(sysctl -n kernel.apparmor_restrict_unprivileged_userns 2> /dev/null || true)" = "1" ]; then
-            sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
-          fi
-          # bwrap with the arguments `lake check` gives it. A failure here says "the sandbox
-          # cannot start on this runner", which is clearer than a red kernel-independent later.
-          make sandbox-probe
-
-      - name: Install the workspace's dependencies
-        run: make -C workspace init
+      - name: Set up
+        uses: ./.github/actions/setup
 
       - name: The words the documents may not use
         run: make -C workspace claims
 
+      - name: The type check
+        run: make -C workspace typecheck
+
       - name: The fast tests
         run: make -C workspace test
 
-      - name: The tests that run Lean
-        run: make -C workspace test-lean
+  lean:
+    name: "Lean tests: ${{ matrix.area }}"
+    needs: areas
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      # Every area reports, also when another one fails.
+      fail-fast: false
+      matrix:
+        area: ${{ fromJSON(needs.areas.outputs.list) }}
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
 
-      - name: The final gate
-        run: make -C workspace factory-final-gate
+      - name: Set up
+        uses: ./.github/actions/setup
+        with:
+          bubblewrap: 'true'
+
+      - name: The Lean-running tests of one area
+        env:
+          AREA: ${{ matrix.area }}
+        run: make -C workspace test-lean AREA="$AREA"
+
+  gates:
+    name: the gates of every frozen component, paranoid
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Set up
+        uses: ./.github/actions/setup
+        with:
+          bubblewrap: 'true'
+
+      - name: The proof, evidence and connect gates, and the observed re-run
+        run: make -C workspace factory-component-gates
