@@ -29,6 +29,11 @@ jobs-given := $(value JOBS)
 export FACTORY_APPROVED_BY := $(value APPROVED_BY)
 unexport APPROVED_BY
 
+# make exports a variable given on the command line, and since GNU Make 4.4 every $(shell …)
+# expands the exported variables for its command: a function call written in one would run.
+# No tool reads these from its environment; a nested make still gets them through MAKEFLAGS.
+unexport COMPONENT PARANOID DRAFT AREA JOBS
+
 comma := ,
 
 # $(call without,<characters>,<text>) is the text with those characters taken out.

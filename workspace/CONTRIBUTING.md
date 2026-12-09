@@ -67,7 +67,7 @@ turns every failed recipe, red included, into exit 2. The goal writes its verdic
 under `<transient>/verdicts/`.
 
 The slow goals take minutes: on the machine they were written on `make test-lean` took
-about seven and a half and `make factory-final-gate` about nine and a half, and more when the
+about eight and `make factory-final-gate` about eight and a quarter, and more when the
 machine was busy. Run them in the background and go on working.
 
 ## Changing the tooling

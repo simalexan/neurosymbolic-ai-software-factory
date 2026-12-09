@@ -70,7 +70,7 @@ make test
 `make typecheck` ends in `TYPECHECK pass`. `make test` runs the fast tests of the tooling
 and ends in a line of counts and `TESTS PASS`; it took about a minute and a half. The
 tests that run Lean are a separate goal, `make test-lean`, and take minutes. One area of
-them took 34 seconds:
+them took 30 seconds:
 
 ```sh
 make test-lean AREA=sample

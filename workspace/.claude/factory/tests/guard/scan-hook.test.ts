@@ -2,7 +2,7 @@
 // place in the component gives it, and blocks with the findings.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, symlinkSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, symlinkSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { test } from "node:test";
 import { run, scanEdit } from "../../bin/scan-edited-file.ts";
@@ -147,10 +147,13 @@ test("the file is found by where it really is: another letter case, a link, a pa
     symlinkSync(join(f.root, "outside", "Proofs.lean"), join(f.draft, "Outside.lean"));
     // A link out of components/ is the layout check's business; the file it names is not a component's.
     assert.equal(reasonOf(join(f.draft, "Outside.lean")), "");
-    // On a file system that ignores case, `spec.lean` is the goals file and is scanned as one.
+    // On a file system that ignores case (macOS), `spec.lean` is the goals file and is scanned as
+    // one. Where case counts (Linux), it is another file, shown as it is spelt.
     writeFiles(f.draft, { "Spec.lean": "namespace Spec\n\nnoncomputable def limit : Nat := 3\n\nend Spec\n" });
+    const ignoresCase = existsSync(join(f.draft, "spec.lean"));
     const lower = editedLeanFile(edited(f, join(f.draft, "spec.lean")), join(f.workspace, "components"));
-    if (lower !== null) assert.deepEqual([lower.shown, lower.fileClass], ["components/draft/Spec.lean", "frozen"]);
+    assert.equal(lower?.shown, ignoresCase ? "components/draft/Spec.lean" : "components/draft/spec.lean");
+    if (ignoresCase) assert.equal(lower?.fileClass, "frozen");
   });
 });
 

@@ -129,7 +129,8 @@ test("with a commit: it is recorded; the re-run needs the folder clean and uncha
 
     const old = observe(paths, "--check");
     assert.equal(old.code, 0, old.stdout);
-    assert.ok(lines(old.stdout).includes(`note: the repository now has the commit ${head}, and connect/observed.json records none: run the harness again to record it`), old.stdout);
+    assert.ok(lines(old.stdout).includes("note: the repository now has a commit, and connect/observed.json records none: run the harness again to record one"), old.stdout);
+    assert.ok(!old.stdout.includes(head), "the note names no commit, so a report that quotes it stays true across commits");
 
     const written = observe(paths);
     assert.equal(written.code, 0, written.stdout);

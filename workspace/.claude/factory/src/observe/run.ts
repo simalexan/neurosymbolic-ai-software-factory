@@ -79,8 +79,9 @@ function commitFor(dir: string, recorded: string | null | undefined): { commit: 
   const repository = repositoryOf(dir);
   if (repository.kind === "git-failed") return { code: 2, lines: ["FAIL observe git could not be run, so it cannot be told whether the adapter's folder is under version control"], text: null };
   // No commit was recorded: the bytes of the working tree as it is are all there is to compare.
+  // The note names no commit: a report quotes it, and a hash there would go stale at every commit.
   if (recorded === null) {
-    const notes = repository.kind === "commit" ? [`note: the repository now has the commit ${repository.head}, and ${OBSERVED_JSON} records none: run the harness again to record it`] : [];
+    const notes = repository.kind === "commit" ? [`note: the repository now has a commit, and ${OBSERVED_JSON} records none: run the harness again to record one`] : [];
     return { commit: null, notes };
   }
   if (repository.kind !== "commit") {

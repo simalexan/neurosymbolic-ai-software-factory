@@ -7,10 +7,11 @@
 // `(( … ))`, `case`, function definitions, an unquoted heredoc that runs a substitution.
 //
 // EVIDENCE. tests/guard/shell-lex.test.ts compares the words with what /bin/sh passes to a command,
-// on fixed cases and on random words. zsh was compared by hand on 2,500 random words: it refuses
-// some words this reader reads (a lone `}`), and it makes an empty word of a backslash at the very
-// end; no other difference showed. A word whose reading differs between the two shells (`~"x"`,
-// `=name`) is marked as computed.
+// on fixed cases and on random words: bash on macOS, dash on Debian and Ubuntu. zsh was compared by
+// hand on 2,500 random words: it refuses some words this reader reads (a lone `}`), and it makes an
+// empty word of a backslash at the very end; no other difference showed. A word whose reading
+// differs between the shells (`~"x"`, `=name`, a backslash at the very end of the text) is marked
+// as computed.
 //
 // WHAT IT IS NOT. This is a reader for the token rules, not a shell. It knows no alias, no function
 // and no variable value, and a program the command starts can do anything.
@@ -169,10 +170,13 @@ export function lexShell(source: string, home: string): Lexed {
       const c = peek();
       if (atEnd() || META.has(c)) break;
       if (c === "\\") {
-        // A backslash before a newline joins two lines; one at the very end is dropped, as /bin/sh does.
+        // A backslash before a newline joins two lines. One at the very end of the text is dropped by
+        // bash and zsh and kept as a `\` by dash, the /bin/sh of Debian and Ubuntu: the word is computed.
         if (peek(1) === "\n") pos += 2;
-        else if (pos + 1 >= source.length) pos += 1;
-        else {
+        else if (pos + 1 >= source.length) {
+          pos += 1;
+          dynamic = true;
+        } else {
           literal(peek(1));
           pos += 2;
         }
@@ -312,7 +316,9 @@ export function lexShell(source: string, home: string): Lexed {
       }
       const c = peek();
       if (c === "\\" && pos + 1 >= source.length) {
+        // bash and zsh drop a lone backslash at the very end; dash passes a word `\`. Neither is taken.
         pos += 1;
+        current.words.push({ text: "\\", dynamic: true, glob: false, parts: [{ text: "\\", literal: true }] });
       } else if (c === "\n") {
         pos += 1;
         end();

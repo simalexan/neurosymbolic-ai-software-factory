@@ -22,6 +22,18 @@ function why(source: string): string {
   return lexed.why;
 }
 
+test("a backslash at the very end of the text is read as computed: bash and zsh drop it, dash keeps it", () => {
+  const read = (source: string) => {
+    const lexed = lexShell(source, HOME);
+    assert.ok(lexed.ok, source);
+    return lexed.commands.map((command) => command.words.map((word) => [word.text, word.dynamic]));
+  };
+  assert.deepEqual(read("rm Spec.lean\\"), [[["rm", false], ["Spec.lean", true]]]);
+  assert.deepEqual(read("rm Spec.lean \\"), [[["rm", false], ["Spec.lean", false], ["\\", true]]]);
+  assert.deepEqual(read("rm Spec.lean\\\nx"), [[["rm", false], ["Spec.leanx", false]]]);
+  assert.match(why("echo > \\"), /word is missing/);
+});
+
 test("quotes and escapes give the words the shell gives", () => {
   assert.deepEqual(words(`rm 'a b' "c d" e\\ f g"h"'i'`), [["rm", "a b", "c d", "e f", "ghi"]]);
   assert.deepEqual(words(`echo "a\\"b" 'c"d' "e'f" "\\\\" "\\n"`), [["echo", 'a"b', 'c"d', "e'f", "\\", "\\n"]]);

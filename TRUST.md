@@ -99,7 +99,7 @@ file is the authority.
 | `rows`: the behaviour rows the goals were cleared through, planted, tied to the wrong goal, reached from the implementation, declared by the writer, renamed, or re-answered by hand | 6 | `approval`, `imports`, `layout`, `obligation:decides:1`, `obligation:row:2`, `obligation:row:9` | — | — |
 
 That is 124 cases and 8 known limits. In its last run here, inside the final gate, the suite
-ended in `tests 150 passed 142 failed 0 skipped 0 todo 8` and `TESTS PASS`. The eight `todo`
+ended in `tests 157 passed 149 failed 0 skipped 0 todo 8` and `TESTS PASS`. The eight `todo`
 entries are the known limits. The suite claims this much: these cheats, on the sample, at
 the standard level. It is a list of known ways, not of all ways.
 
@@ -362,10 +362,14 @@ break Lean's tooling before the kit was built. Nothing here is softened.
   Each Lean process of a component build is capped at 4,096 MB, and the gate's time limits
   are an hour and more.
 - **The final gate in ten minutes.** `make factory-final-gate` was last run to its end after
-  the connect gate was added, with the cheat suite at 118 cases and 8 known limits and twelve
-  areas of Lean-running tests. Run one part after another it took 9 minutes 19 seconds on the
-  arm64 Mac. With the type check and the fast tests running beside the Lean-running tests, as
-  the goal now does, it took 8 minutes 12 seconds, ending `FINAL GATE green`, with little else
-  running. A gate agent has ten minutes for one command, so the margin is under two minutes on
-  that machine, and a busy machine can take it past the limit: run the final gate in CI, or in
-  a terminal of your own.
+  the behaviour rows and the probe were added, with the cheat suite at 124 cases and 8 known
+  limits and thirteen areas of Lean-running tests. Run the way the goal ran them before, the
+  Lean-running tests alone took about 12 minutes: past the limit. Nothing was taken out to
+  bring it back. The slowest areas (`gate`, `cheats`, `audit`, `rows`) start first; the cheat
+  suite's files run in one process and share one queue of gate runs, and the gate area runs two
+  files side by side; the gates at the paranoid level and the observed re-run run beside the
+  Lean-running tests, after the type check and the fast tests, instead of after them. The final
+  gate then took 8 minutes 16 seconds on the arm64 Mac, ending `FINAL GATE green`, with little
+  else running. A gate agent has ten minutes for one command, so the margin is under two
+  minutes on that machine, and a busy machine can take it past the limit: run the final gate
+  in CI, or in a terminal of your own.
