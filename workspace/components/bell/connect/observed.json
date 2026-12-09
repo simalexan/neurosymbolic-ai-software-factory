@@ -1,7 +1,7 @@
 {
 "observed": 1,
 "component": "bell",
-"production": {"alpha":"06be30a9376e1e2c6bd0b926d29f63baf54a241d6c20bd34d6e9866c113cde58","commit":null,"harness":"77d8fc69b362320d3ec2e9ab6468f074729604cb8e55d97a528740524fe1fa8a"},
+"production": {"alpha":"06be30a9376e1e2c6bd0b926d29f63baf54a241d6c20bd34d6e9866c113cde58","commit":"85b0cead8a310c0e976fd45cb7e2acb6e0cb822f","harness":"1d4f161ad703bad8e3c0c5eaeecafbd7920175bad642586b28d2b0dbbf5035e9"},
 "calls": [{"concretizations":2,"name":"press"},{"concretizations":1,"name":"noise"}],
 "views": [{"name":"rung","type":"bool"}],
 "states": [
