@@ -4,9 +4,9 @@ This report repeats what the gates decided and what the component's own files sa
 
 ## Verdicts
 
-- Proof gate: **green**. Level: standard (the independent kernels did not run). Lean `4.36.0`. 69 checks, none failed. Inputs `90d49a63d6ddded72f2c4f9d0ffc771db4830da1483eb23ccb077e5a7088ceb2`.
-- Evidence gate: **green**. Level: standard (the independent kernels did not run). Lean `4.36.0`. 55 checks, none failed. Inputs `18191f5f7ea9a6c700f41c6c3b5a6d9d8ac2b8f559560b3b91c7d6ed03d899a7`.
-- Connect gate: **green**. Level: standard (the independent kernels did not run). Lean `4.36.0`. 40 checks, none failed. Inputs `27db39e19aa118264604d692be21e2c8413f4ea7cc8039c5763a27cccaef5d17`.
+- Proof gate: **green**. Level: standard (the independent kernels did not run). Lean `4.36.0`. 69 checks, none failed. Inputs `b9c1261ed1c567b0f3b76b819502660747d8c50ea7d921804d47222d4ccb7182`.
+- Evidence gate: **green**. Level: standard (the independent kernels did not run). Lean `4.36.0`. 55 checks, none failed. Inputs `a9a4e87abc6c1210eb99b79d287d970718c1c5c472b049e167edacd61c56c274`.
+- Connect gate: **green**. Level: standard (the independent kernels did not run). Lean `4.36.0`. 40 checks, none failed. Inputs `ae9b979754d57c136b68217d57ea4f0881fc5e8c02e565efd2e4c12bfb46a73e`.
 
 A verdict file is taken to be what the gate wrote. This report did not run a gate, and it did not check that the files are still the ones a verdict was computed from: run the gate again and compare the inputs value.
 
@@ -92,12 +92,12 @@ What the model leaves out (its bounds):
 
 What production's own decision code did when the harness ran it through the abstraction a person approves, and what Lean checked about that table. Lean checked a handler built from the observed table, not the code that runs in production.
 
-The table `connect/observed.json`, written by the harness at commit `85b0cead8a310c0e976fd45cb7e2acb6e0cb822f`: 2 abstract states, 2 calls, 4 rows. The abstraction: the adapter `components/bell/connect/production/alpha.ts`, which `connect/alpha.sha256` approves by its SHA-256 `06be30a9376e1e2c6bd0b926d29f63baf54a241d6c20bd34d6e9866c113cde58`; the harness ran one with SHA-256 `06be30a9376e1e2c6bd0b926d29f63baf54a241d6c20bd34d6e9866c113cde58`. The connect gate's `approval` check reads `approved by sample draft, no person approved it: 2 goals, 5 frozen files, 14 behaviour rows answered by sample draft, no person answered it (14 of 14 answers are an agent's draft, not a person's)`; the freeze tool records the name it is given.
+The table `connect/observed.json`, written by the harness at commit `692c5d97c0dc8c4ed0f7bbd10b7f85733c085004`: 2 abstract states, 2 calls, 4 rows. The abstraction: the adapter `components/bell/connect/production/alpha.ts`, which `connect/alpha.sha256` approves by its SHA-256 `826a12ab7c2c2a604932fcbc1610147b9de89e2d7381c4d39c84a124738b919a`; the harness ran one with SHA-256 `826a12ab7c2c2a604932fcbc1610147b9de89e2d7381c4d39c84a124738b919a`. The connect gate's `approval` check reads `approved by sample draft, no person approved it: 2 goals, 5 frozen files, 14 behaviour rows answered by sample draft, no person answered it (14 of 14 answers are an agent's draft, not a person's)`; the freeze tool records the name it is given.
 
-- Goal 1: **holds for production's step as observed at commit `85b0cead8a310c0e976fd45cb7e2acb6e0cb822f`, checked by Lean** (theorem `ObservedProofs.goal1` states `Spec.Goal1 Observed.handler`).
-- Goal 2: **holds for production's step as observed at commit `85b0cead8a310c0e976fd45cb7e2acb6e0cb822f`, checked by Lean** (theorem `ObservedProofs.goal2` states `Spec.Goal2 Observed.handler`).
+- Goal 1: **holds for production's step as observed at commit `692c5d97c0dc8c4ed0f7bbd10b7f85733c085004`, checked by Lean** (theorem `ObservedProofs.goal1` states `Spec.Goal1 Observed.handler`).
+- Goal 2: **holds for production's step as observed at commit `692c5d97c0dc8c4ed0f7bbd10b7f85733c085004`, checked by Lean** (theorem `ObservedProofs.goal2` states `Spec.Goal2 Observed.handler`).
 
-Re-run: the harness ran again for this report and wrote `connect/observed.json` byte for byte: `ok observed-rerun the harness at commit 85b0cead8a310c0e976fd45cb7e2acb6e0cb822f writes connect/observed.json byte for byte`.
+Re-run: the harness ran again for this report and wrote `connect/observed.json` byte for byte: `ok observed-rerun the harness at commit 692c5d97c0dc8c4ed0f7bbd10b7f85733c085004 writes connect/observed.json byte for byte`.
 
 Tested, not proven:
 
