@@ -17,8 +17,9 @@
 # tests, then the final gate, which ran both again. On commit 5e3df64 three fast tests failed on
 # Linux (fixed in 85b0cea). On 7e3ab56 every step up to the final gate passed: the Lean toolchain,
 # the pin check, the sandbox probe, the claims check, the fast tests, and the Lean-running tests,
-# which took 52 minutes in one job on GitHub's runner. The layout below has not run yet: its
-# first run is the test.
+# which took 52 minutes in one job on GitHub's runner, and the final gate after them passed.
+# The layout below first ran on 354240c: all 16 jobs passed in 42 minutes, set by the cheat
+# suite's job; every other job ended within 7 minutes.
 #
 # The image vm/Dockerfile is not used here: the runner gets the same tools directly
 # (.github/actions/setup).

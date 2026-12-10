@@ -353,13 +353,16 @@ Not checked:
   `shell`, `claude`, `root` or `check-sandbox`.
 - `bwrap` was never started in a container. That the three options of
   `DOCKER_SANDBOX_OPTS` are enough rests on reading. On GitHub's runner it was started by the
-  Lean-running tests of the one run of the old layout, which passed ([CI](#ci)).
-- The workflow's layout of jobs has never run. Its old layout of one job ran once, on
-  7e3ab56.
-- Of the kit, only the fast tests and the Lean-running tests have run on Linux, in that one
-  run. No gate goal was run there by hand, and neither `make factory-component-gates` nor
-  `make factory-final-gate` has been seen to pass there.
+  gates at the paranoid level and by the Lean-running tests, which passed in both CI runs
+  ([CI](#ci)).
+- The workflow's layout of jobs ran once, on 354240c: all 16 jobs passed. Its old layout of
+  one job ran once, on 7e3ab56, and passed, `make factory-final-gate` included.
+- On Linux the kit has run only in those two CI runs: the fast tests, the Lean-running tests,
+  `make factory-final-gate` (7e3ab56) and `make factory-component-gates` (354240c), all
+  passing. No gate goal was run there by hand.
 - `make claude` was not run, and at the time of writing `workspace/package.json` does not
   list Claude Code.
-- The size of the image and the time of a build were not measured. Of CI, only the old
-  layout's Lean-running tests were timed: 52 minutes in one job.
+- The size of the image and the time of a build were not measured. CI's old layout took
+  1 hour 50 minutes: the Lean-running tests 52 minutes, then the final gate, which ran them
+  again, 56 minutes. The layout of jobs took 42 minutes, set by the cheat suite's job; every
+  other job ended within 7 minutes.

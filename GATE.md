@@ -747,8 +747,8 @@ refused before is a change to what a green verdict means, and belongs in a revie
   kernels, on macOS without a sandbox.
 - **What the search tool claims beside its certificates.** That a count of states is exact
   and that a trace is the shortest are never checked.
-- **Other machines.** Everything here was run on macOS arm64, apart from the kit's tests,
-  which passed once on GitHub's Ubuntu runner. No gate goal was run by hand on Linux, and the
-  container was never run.
+- **Other machines.** Everything here was run on macOS arm64, apart from CI on GitHub's
+  Ubuntu runner, where the kit's tests, the final gate and the component gates passed. No gate
+  goal was run by hand on Linux, and the container was never run.
 
 The gate catches mistakes and shortcuts. It is not a sandbox against a determined attacker.

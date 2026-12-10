@@ -332,16 +332,15 @@ break Lean's tooling before the kit was built. Nothing here is softened.
 
 ### Never run
 
-- **Linux, beyond one CI run.** Everything else was run on one Mac: macOS on arm64, Node 24.15,
-  GNU Make 3.81. On Linux, the fast tests and the Lean-running tests passed once, in CI's old
-  layout of one job on GitHub's Ubuntu runner, on commit 7e3ab56. Neither
-  `make factory-final-gate` nor `make factory-component-gates` has been seen to pass there.
+- **Linux, beyond CI.** Everything else was run on one Mac: macOS on arm64, Node 24.15,
+  GNU Make 3.81. On GitHub's Ubuntu runner, CI's old layout of one job passed on commit
+  7e3ab56, `make factory-final-gate` included, and the layout of parallel jobs passed on
+  354240c, `make factory-component-gates` included. No gate goal was run by hand on Linux.
 - **The container.** The image was never built and no container goal was run
   ([CONTAINER.md](CONTAINER.md#what-was-checked-and-what-was-not)).
-- **CI as it is now.** `.github/workflows/gates.yml` now runs the final gate as parallel
-  jobs; that layout has not run. The old layout of one job ran once, on 7e3ab56
-  ([CONTAINER.md](CONTAINER.md#ci)). A red run stops a merge only when the repository's branch
-  protection requires it.
+- **Branch protection.** A red CI run stops a merge only when the repository's branch
+  protection requires the jobs of `.github/workflows/gates.yml`; whether it does was not
+  checked ([CONTAINER.md](CONTAINER.md#ci)).
 - **The hooks in a live session.** Neither the guard nor the scan hook was seen at work
   in Claude Code. Their tests feed them an input of the documented shape. Not known:
   whether Claude Code reports each agent under the name the guard matches, in which case

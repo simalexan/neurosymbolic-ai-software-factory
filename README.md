@@ -1,10 +1,15 @@
 # Neurosymbolic AI software factory
 
-**A software factory where Lean is the judge.** Language models do the writing: the goals
-in Lean, the code, the proofs. They never decide whether the work passes. You approve the
-goals once, in plain words. After that a gate program compiles the work itself, has Lean's
-kernel check every proof, and prints `VERDICT green` or `VERDICT red`. No model's opinion
-counts as a pass.
+**The LLM generates. Lean verifies.**
+
+A software factory where a Lean proof, not a model's opinion, decides when the work is done.
+You state your intent in plain words: what must always happen, and what must never happen.
+Agents turn it into verifiable goals in Lean, and you check that they mean what you meant
+before they freeze. Then the agents write the code and the proofs, and Lean's kernel checks
+every proof against your frozen goals. The gate prints `VERDICT green` or `VERDICT red`.
+
+When agents write code faster than anyone can read it, an AI reviewer is one model grading
+another model's homework. Here a model may propose and may block, but it never clears.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/how-it-works-dark.svg">
@@ -86,11 +91,11 @@ Make 3.81, where `make factory-final-gate` is green. On GitHub's Ubuntu runner t
 run found 3 fast tests that failed only on Linux; after the fix, on commit `7e3ab56`, every
 step up to the final gate passed: the pinned Lean, the toolchain check, the sandbox probe, the
 claims check, the fast tests and all thirteen areas of the Lean-running tests, which took
-52 minutes in one job. CI now runs the final gate as jobs that run at once
-(`.github/workflows/gates.yml`); that layout's first run is its test. The container image was
-never built. Neither hook was seen at work in a live Claude Code
-session, no command or agent definition was run as a slash command or as an agent, and no
-skill was seen loaded.
+52 minutes in one job, and its final gate passed. CI now runs the final gate as 16 jobs that
+run at once (`.github/workflows/gates.yml`); on commit `354240c` all of them passed in
+42 minutes, the cheat suite being the longest. The container image was never built. Neither
+hook was seen at work in a live Claude Code session, no command or agent definition was run
+as a slash command or as an agent, and no skill was seen loaded.
 
 ## Try it
 
