@@ -18,7 +18,7 @@
 				"hooks": [
 					{
 						"type": "command",
-						"command": "node \"$CLAUDE_PROJECT_DIR\"/.claude/factory/bin/guard.ts",
+						"command": "node \"$CLAUDE_PROJECT_DIR\"/factory/bin/guard.ts",
 						"timeout": 30
 					}
 				]
@@ -30,7 +30,7 @@
 				"hooks": [
 					{
 						"type": "command",
-						"command": "node \"$CLAUDE_PROJECT_DIR\"/.claude/factory/bin/scan-edited-file.ts",
+						"command": "node \"$CLAUDE_PROJECT_DIR\"/factory/bin/scan-edited-file.ts",
 						"timeout": 60
 					}
 				]

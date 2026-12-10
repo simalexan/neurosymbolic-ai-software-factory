@@ -7,7 +7,7 @@
 # The jobs:
 # - fast: the claims check, the type check and the fast tests.
 # - lean (one job per area): `make test-lean AREA=<area>`, for every folder under
-#   workspace/.claude/factory/tests/lean, all areas at once. The list is read from those folders
+#   workspace/factory/tests/lean, all areas at once. The list is read from those folders
 #   in the job `areas`, as the makefile reads it, so a new area gets its job without an edit here.
 # - gates: `make factory-component-gates`, the paranoid gates of every frozen component with the
 #   observed re-run where there is an observed step.
@@ -55,7 +55,7 @@ defaults:
     shell: bash
 
 env:
-  # Copies of what the gate pins (workspace/.claude/factory/src/gate/pins.ts). The gate is
+  # Copies of what the gate pins (workspace/factory/src/gate/pins.ts). The gate is
   # what decides; these only make a wrong toolchain fail early and say why.
   LEAN_TOOLCHAIN: "leanprover/lean4:v4.36.0"
   LEAN_VERSION: "4.36.0"
@@ -78,7 +78,7 @@ jobs:
       - name: One area per folder under tests/lean
         id: list
         run: |
-          list="$(find workspace/.claude/factory/tests/lean -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | sort | jq -R . | jq -sc .)"
+          list="$(find workspace/factory/tests/lean -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | sort | jq -R . | jq -sc .)"
           echo "$list"
           test "$list" != "[]"
           echo "list=$list" >> "$GITHUB_OUTPUT"

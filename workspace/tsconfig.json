@@ -23,6 +23,6 @@
     "noUnusedParameters": true,
     "skipLibCheck": false
   },
-  "include": [".claude/factory/**/*.ts", "components/**/*.ts"],
-  "exclude": ["node_modules", "**/.lake", ".claude/factory/templates"]
+  "include": ["factory/**/*.ts", "components/**/*.ts"],
+  "exclude": ["node_modules", "**/.lake", "factory/templates"]
 }

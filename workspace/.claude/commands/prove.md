@@ -50,7 +50,7 @@ still prove the new goals.
    Before it proves anything, the writer runs the probe on its implementation:
 
    ```
-   node .claude/factory/bin/probe.ts <component>
+   node factory/bin/probe.ts <component>
    ```
 
    Compiled Lean tests each goal that has a check, over every history up to six calls, on the

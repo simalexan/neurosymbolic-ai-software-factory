@@ -41,7 +41,7 @@ suggest `/freeze <component>`.
    Task: model
    ```
 
-   To look at one answer and its evidence, `node .claude/factory/bin/ask.ts <component> --question <id>`,
+   To look at one answer and its evidence, `node factory/bin/ask.ts <component> --question <id>`,
    with `--without <switch>` for one switch removed. It prints `Answer: no, in the model.` or
    `Answer: yes, in the model.` and says in its last line that this is the tool's claim.
 3. **The evidence.**

@@ -1,6 +1,6 @@
 {
   "approvedBy": "sample draft, no person approved it",
-  "checksum": "185f03dc0cec86e8e65523c277296d00b7849337775881a0081b84319d9f15fd",
+  "checksum": "611a972598f867443c82b464c825d8c8fdcf248c74e6baaa08daf0dfe34cf989",
   "component": "bell",
   "factory": 1,
   "findings": [],
@@ -11,7 +11,7 @@
     },
     {
       "path": "connect/alpha.sha256",
-      "sha256": "12466e7a1f7f263f84f705f7548ab764ff54edc420c1e1c6c2ffd7f90197d130"
+      "sha256": "b18f082ac91eba3644f6216dbf083b24f994d22edc1f3db77db46b9672964011"
     },
     {
       "path": "factory.json",

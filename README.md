@@ -133,7 +133,7 @@ in Claude Code with eight commands: `/goals`, `/spec`, `/freeze`, `/prove`, `/un
 | [SETTINGS.md](SETTINGS.md) | what `workspace/.claude/settings.local.json` wires up |
 | [CONTAINER.md](CONTAINER.md) | the container image, the root goals and CI |
 | [workspace/CONTRIBUTING.md](workspace/CONTRIBUTING.md) | for people who change the kit itself |
-| [workspace/.claude/factory/README.md](workspace/.claude/factory/README.md) | every tool, file format and exit code |
+| [workspace/factory/README.md](workspace/factory/README.md) | every tool, file format and exit code |
 
 <details>
 <summary>Layout</summary>
@@ -171,17 +171,17 @@ in Claude Code with eight commands: `/goals`, `/spec`, `/freeze`, `/prove`, `/un
     │   ├── settings.local.json  hooks, environment, permissions
     │   ├── agents/              factory-writer, factory-reader, factory-breaker, factory-gate
     │   ├── commands/            goals, spec, freeze, prove, understand, connect, report, gate
-    │   ├── skills/              factory-flow, factory-writing, factory-lean: loaded on demand
-    │   └── factory/             the tooling
-    │       ├── README.md        file formats, every tool, fault lists
-    │       ├── package.json     {"type": "module"} for the tooling
-    │       ├── kit.sha256       the record of the kit's own Lean files
-    │       ├── bin/             one .ts file per command-line tool or hook
-    │       ├── src/             tooling source, one folder per area
-    │       ├── tests/           fast tests; tests/lean/ holds the tests that run Lean
-    │       ├── lean/            Lake package `factory`: the certificate library and the rows' lemmas
-    │       ├── audit/           Lake package `auditor`: the stand-alone auditor
-    │       └── templates/component/  one placeholder component for a writer to read
+    │   └── skills/              factory-flow, factory-writing, factory-lean: loaded on demand
+    ├── factory/                 the tooling
+    │   ├── README.md            file formats, every tool, fault lists
+    │   ├── package.json         {"type": "module"} for the tooling
+    │   ├── kit.sha256           the record of the kit's own Lean files
+    │   ├── bin/                 one .ts file per command-line tool or hook
+    │   ├── src/                 tooling source, one folder per area
+    │   ├── tests/               fast tests; tests/lean/ holds the tests that run Lean
+    │   ├── lean/                Lake package `factory`: the certificate library and the rows' lemmas
+    │   ├── audit/               Lake package `auditor`: the stand-alone auditor
+    │   └── templates/component/ one placeholder component for a writer to read
     └── components/
         ├── bell/                the sample: frozen as a draft, green on the three gates;
         │                        connect/production/ holds its stand-in for production code

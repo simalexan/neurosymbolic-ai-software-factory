@@ -236,7 +236,7 @@ Four files decide which Lean is installed and which one is accepted. The gate de
 the first two; the other two are copies.
 
 1. `workspace/lean-toolchain`: the pin. `make docker-image` installs what it names.
-2. `workspace/.claude/factory/src/gate/pins.ts`: the version strings the gate accepts.
+2. `workspace/factory/src/gate/pins.ts`: the version strings the gate accepts.
 3. `.github/workflows/gates.yml`: the `env` block, a copy of the pins for an early check.
 4. `vm/Dockerfile`: the default of `LEAN_TOOLCHAIN`, used only by a bare `docker build`.
 
@@ -258,7 +258,7 @@ Together they are the final gate, and nothing runs twice:
 
 - `fast`: the claims check, the type check and the fast tests.
 - One job per area of Lean-running tests, `make test-lean AREA=<area>`, every area at once.
-  The list of areas is read from the folders under `workspace/.claude/factory/tests/lean`, so a
+  The list of areas is read from the folders under `workspace/factory/tests/lean`, so a
   new area gets its job without an edit to the workflow.
 - `gates`: `make factory-component-gates`, the gates at the paranoid level for every frozen
   component, with the observed re-run where there is an observed step.

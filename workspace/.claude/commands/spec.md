@@ -39,7 +39,7 @@ choice to approve a goal that does not fit them without rows.
 After every step below, run
 
 ```
-node .claude/factory/bin/read-back.ts status <component> --readings
+node factory/bin/read-back.ts status <component> --readings
 ```
 
 and do what its first `BLOCKED` line says. Each line is `ok …` or
@@ -95,7 +95,7 @@ those files.
    `<transient>/readings/<component>/answer.txt`, and split it into one reading per goal:
 
    ```
-   node .claude/factory/bin/read-back.ts save <component> --answer <transient>/readings/<component>/answer.txt
+   node factory/bin/read-back.ts save <component> --answer <transient>/readings/<component>/answer.txt
    ```
 
    It prints the `record` line for each goal. A `REFUSED save …` line says who acts next.
@@ -112,7 +112,7 @@ those files.
    finding says. Give `--goal` when the finding names one:
 
    ```
-   node .claude/factory/bin/read-back.ts breaker <component> --finding <file> --goal <N>
+   node factory/bin/read-back.ts breaker <component> --finding <file> --goal <N>
    ```
 
    A suspicion with no file is shown to the person as a suspicion. Nothing records that a
@@ -132,7 +132,7 @@ Lay the reading beside the goal's sentence in `goals.md`:
 Run the line `save` printed for the goal, with the comparison in place of `<comparison>`:
 
 ```
-node .claude/factory/bin/read-back.ts record <component> --goal <N> --reading <transient>/readings/<component>/goal-<N>.txt --comparison <comparison>
+node factory/bin/read-back.ts record <component> --goal <N> --reading <transient>/readings/<component>/goal-<N>.txt --comparison <comparison>
 ```
 
 `record` refuses `same` for a reading that says `not readable` or `Empty: suspected`, or lists
@@ -152,7 +152,7 @@ AskUserQuestion. For a goal whose reading is not `same`:
 | `change-sentence` | The person rewrites the goal: they meant something else. The writer then translates the new sentence again. |
 
 ```
-node .claude/factory/bin/read-back.ts resolve <component> --goal <N> --choice <choice> --by <name>
+node factory/bin/read-back.ts resolve <component> --goal <N> --choice <choice> --by <name>
 ```
 
 For an open finding of the breaker:
@@ -163,7 +163,7 @@ For an open finding of the breaker:
 | `accepted` | Nothing changes. The person keeps the goals as they are, knowing the finding. |
 
 ```
-node .claude/factory/bin/read-back.ts resolve <component> --finding <K> --choice <mark> --by <name>
+node factory/bin/read-back.ts resolve <component> --finding <K> --choice <mark> --by <name>
 ```
 
 - When status asks the person to rewrite a goal, write their new sentence into `goals.md` word for
@@ -178,30 +178,30 @@ node .claude/factory/bin/read-back.ts resolve <component> --finding <K> --choice
 1. **Generate.**
 
    ```
-   node .claude/factory/bin/rows.ts generate <component>
+   node factory/bin/rows.ts generate <component>
    ```
 
    Its last line starts with `ROWS generated for <component>:`. A `REFUSED generate …` line goes
    where its `next:` says; without `Check.lean`, start a writer with `Task: spec` and that line.
    A line `note goal <N> has no check in Check.lean …` is a goal that does not fit the row form:
    ask the writer why (its `backToThePerson`), then the person whether to approve it without rows.
-2. **Ask, blind.** Run `node .claude/factory/bin/rows.ts ask <component>`. For each line
+2. **Ask, blind.** Run `node factory/bin/rows.ts ask <component>`. For each line
    `ask row <k>: <world>; <calls> -> <answers>. Should this happen? (allowed or forbidden)`, ask the
    person with AskUserQuestion: the line's words and the two options, `allowed` and `forbidden`,
    **and nothing else**. No verdict, no reason, no goal, no guess of yours, no word from `Spec.lean`
    or `Check.lean`; one row per question, in the order printed. Then record their answer:
 
    ```
-   node .claude/factory/bin/rows.ts answer <component> --row <k> --says <allowed|forbidden> --by <name>
+   node factory/bin/rows.ts answer <component> --row <k> --says <allowed|forbidden> --by <name>
    ```
 
    The guard asks the person to confirm each answer. A row of their own goes in with
-   `node .claude/factory/bin/rows.ts add <component> --row "<flags>; <calls> -> <answers>" --by <name>`
+   `node factory/bin/rows.ts add <component> --row "<flags>; <calls> -> <answers>" --by <name>`
    and is then asked like the others.
 3. **Check.** Once every row is answered:
 
    ```
-   node .claude/factory/bin/rows.ts check <component>
+   node factory/bin/rows.ts check <component>
    ```
 
    Lean decides each row in a scratch tree and the tool compares. A
@@ -211,7 +211,7 @@ node .claude/factory/bin/read-back.ts resolve <component> --finding <K> --choice
    `keep-lean`: the row counts as Lean says, and the record and the report say the Lean was kept.
    `change-lean`: the writer changes the goal, then A, B and the rows again. `change-sentence`: the
    person rewrites the goal. A goal that does not fit the row form, on the person's word:
-   `node .claude/factory/bin/rows.ts resolve <component> --goal <N> --choice without-rows --by <name>`.
+   `node factory/bin/rows.ts resolve <component> --goal <N> --choice without-rows --by <name>`.
    Every other `BLOCKED` line says who acts next. The last line is `ROWS clear: …` or
    `ROWS blocked (<n>)`.
 

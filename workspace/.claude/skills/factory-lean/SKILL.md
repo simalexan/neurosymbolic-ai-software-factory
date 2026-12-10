@@ -14,7 +14,7 @@ name or a tactic by writing it and building, and read the toolchain's `src/lean/
 ## A tactic ladder
 
 Try them in this order. Each one is in Lean 4.36.0, compiles in the kit's audit fixture
-`.claude/factory/tests/lean/audit/fixtures/honest-range/Tactics.lean` and the files beside it,
+`factory/tests/lean/audit/fixtures/honest-range/Tactics.lean` and the files beside it,
 passes the scan, and leaves no axiom outside `propext`, `Classical.choice` and `Quot.sound`.
 
 | Tactic | Closes | Note |

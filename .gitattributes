@@ -11,8 +11,8 @@
 # line above is ever changed: for one path, a later line wins over an earlier one.
 workspace/components/** -text
 workspace/lean-toolchain -text
-workspace/.claude/factory/kit.sha256 -text
-workspace/.claude/factory/lean/** -text
-workspace/.claude/factory/audit/** -text
-workspace/.claude/factory/src/gate/lean/** -text
+workspace/factory/kit.sha256 -text
+workspace/factory/lean/** -text
+workspace/factory/audit/** -text
+workspace/factory/src/gate/lean/** -text
 frozen.sha256 -text

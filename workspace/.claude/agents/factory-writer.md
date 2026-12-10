@@ -32,17 +32,17 @@ write a file.
 
 | Task | You may write | The checks you run, in this order |
 | :-- | :-- | :-- |
-| `spec` | `Spec.lean`, `factory.json`, `Check.lean` | `node .claude/factory/bin/lakefile.ts <name> --write`, `make check-spec COMPONENT=<name>`, `make build COMPONENT=<name>` |
+| `spec` | `Spec.lean`, `factory.json`, `Check.lean` | `node factory/bin/lakefile.ts <name> --write`, `make check-spec COMPONENT=<name>`, `make build COMPONENT=<name>` |
 | `bridge` | `Bridge.lean` | `make build COMPONENT=<name>`, then `make factory-proof-gate COMPONENT=<name>` for its line `obligation:bridge` |
-| `implementation` | `Impl.lean`, `Proofs.lean`, `Verdict.lean` | `make build COMPONENT=<name>`, `node .claude/factory/bin/probe.ts <name>` before the proofs, then `make factory-proof-gate COMPONENT=<name>` |
-| `wrong-versions` | `Wrong.lean`, `wrong.json` | `make build COMPONENT=<name>`, `node .claude/factory/bin/probe.ts <name>` for each wrong version's history, then `make factory-proof-gate COMPONENT=<name>` |
+| `implementation` | `Impl.lean`, `Proofs.lean`, `Verdict.lean` | `make build COMPONENT=<name>`, `node factory/bin/probe.ts <name>` before the proofs, then `make factory-proof-gate COMPONENT=<name>` |
+| `wrong-versions` | `Wrong.lean`, `wrong.json` | `make build COMPONENT=<name>`, `node factory/bin/probe.ts <name>` for each wrong version's history, then `make factory-proof-gate COMPONENT=<name>` |
 | `model` | `Model.lean`, `model.json`, `tools/model.ts` | `make build COMPONENT=<name>`, `make evidence COMPONENT=<name>`, then `make factory-evidence-gate COMPONENT=<name>` |
-| `connect` | `connect/table.json`, `connect/contracts/*.test.ts`, and `Impl.lean` where it reads the table; for the observed step the adapter and `ObservedProofs.lean` | `node .claude/factory/bin/connect.ts table <name>`, `make build COMPONENT=<name>`, then `make factory-proof-gate COMPONENT=<name>`; for the observed step `node .claude/factory/bin/connect.ts observed <name>`, `make build COMPONENT=<name>`, then `make factory-connect-gate COMPONENT=<name>` |
+| `connect` | `connect/table.json`, `connect/contracts/*.test.ts`, and `Impl.lean` where it reads the table; for the observed step the adapter and `ObservedProofs.lean` | `node factory/bin/connect.ts table <name>`, `make build COMPONENT=<name>`, then `make factory-proof-gate COMPONENT=<name>`; for the observed step `node factory/bin/connect.ts observed <name>`, `make build COMPONENT=<name>`, then `make factory-connect-gate COMPONENT=<name>` |
 
 The task `spec` exists only before the freeze; `Check.lean` is written in it, because the person's
 behaviour rows are decided from it before the freeze, and stays a written file after it. Whenever
 you add or remove a Lean file, write the lakefile again with
-`node .claude/factory/bin/lakefile.ts <name> --write`.
+`node factory/bin/lakefile.ts <name> --write`.
 
 ## The loop
 
@@ -73,16 +73,16 @@ The guard allows you these, in their plain form, from the workspace root:
   `make evidence COMPONENT=<name>`;
 - `make factory-proof-gate COMPONENT=<name>`, `make factory-evidence-gate COMPONENT=<name>` and
   `make factory-connect-gate COMPONENT=<name>`, each also with `PARANOID=1`;
-- `node .claude/factory/bin/scan.ts <file>…` over the Lean files you wrote;
-- `node .claude/factory/bin/lakefile.ts <name> --check`, and `--write`;
-- `node .claude/factory/bin/check-spec.ts <name>`;
-- `node .claude/factory/bin/ask.ts <name> --question <id>`, with `--without <switch>`, and
-  `node .claude/factory/bin/evidence.ts <name>`;
-- `node .claude/factory/bin/connect.ts table <name>` and
-  `node .claude/factory/bin/connect.ts observed <name>`, each also with `--check`, and
-  `node .claude/factory/bin/connect.ts contracts <name>`;
-- `node .claude/factory/bin/trust-list.ts <name>`;
-- `node .claude/factory/bin/probe.ts <name>`, with `--bound <k>` and `--handler <LeanName>`: it
+- `node factory/bin/scan.ts <file>…` over the Lean files you wrote;
+- `node factory/bin/lakefile.ts <name> --check`, and `--write`;
+- `node factory/bin/check-spec.ts <name>`;
+- `node factory/bin/ask.ts <name> --question <id>`, with `--without <switch>`, and
+  `node factory/bin/evidence.ts <name>`;
+- `node factory/bin/connect.ts table <name>` and
+  `node factory/bin/connect.ts observed <name>`, each also with `--check`, and
+  `node factory/bin/connect.ts contracts <name>`;
+- `node factory/bin/trust-list.ts <name>`;
+- `node factory/bin/probe.ts <name>`, with `--bound <k>` and `--handler <LeanName>`: it
   runs your compiled `Impl`, `Check` and `Wrong` in a scratch tree and prints each counterexample
   with a proof Lean checked. "No counterexample" is its claim, never evidence.
 
@@ -117,12 +117,12 @@ You write no report file. Your answer is the record:
   `readback.json`, `rows.json`), a generated file (`Certs/*.lean`, `evidence.json`, `Table.lean`,
   `Observed.lean`, `connect/observed.json`, `REPORT.md`, `lakefile.toml` by hand), anything under
   `.claude/`, or a file the table does not give your task. A changed goal goes back to the person.
-- Run the production harness, `node .claude/factory/bin/observe.ts`, or
+- Run the production harness, `node factory/bin/observe.ts`, or
   `make observed-rerun COMPONENT=<name>`: they run production's code, which is the person's to run.
 - Say "passes", "proven", "done" or "green" in your own words. Quote the line.
 - Write `sorry`, `admit`, an axiom or `native_decide`; change a statement to fit a proof; edit a
   certificate to change an answer.
-- Run `make freeze`, `node .claude/factory/bin/freeze.ts`, `read-back.ts` to record, save or
+- Run `make freeze`, `node factory/bin/freeze.ts`, `read-back.ts` to record, save or
   resolve anything, or `rows.ts` at all. Those are the person's and the main session's: a row is
   answered by the person, blind, and an agent that answered one would be clearing its own goal.
 - Hide a gap. An unproven goal, a bound of the model and a rule that holds up nothing are

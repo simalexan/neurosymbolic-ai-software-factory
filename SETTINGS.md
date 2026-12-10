@@ -1,7 +1,7 @@
 # Settings
 
 All wiring is in `workspace/.claude/settings.local.json`. The file holds three keys, `env`,
-`permissions` and `hooks`, and nothing else. `.claude/factory/tests/guard/settings.test.ts`
+`permissions` and `hooks`, and nothing else. `factory/tests/guard/settings.test.ts`
 fails when another key appears, when the two hooks are not wired as below, or when the
 places that name the transient directory disagree.
 
@@ -14,8 +14,8 @@ Paths in this document are relative to `workspace/` unless they start with `work
 | `env.FACTORY_TRANSIENT_DIR` | `/tmp/lean-factory` | the kit's scratch directory, given to every process of a session |
 | `permissions.additionalDirectories` | `["/tmp/lean-factory"]` | lets a session work in the transient directory, which lies outside the project |
 | `permissions.allow` | `Read(//tmp/lean-factory/**)`, `Edit(//tmp/lean-factory/**)` | reading and editing there needs no prompt. In a permission rule an absolute path starts with two slashes |
-| `hooks.PreToolUse` | matcher `Edit\|MultiEdit\|Write\|NotebookEdit\|Read\|Grep\|Glob\|Bash`; command `node "$CLAUDE_PROJECT_DIR"/.claude/factory/bin/guard.ts`; timeout 30 seconds | the guard, before each of those tools ([GUARD.md](GUARD.md)) |
-| `hooks.PostToolUse` | matcher `Edit\|MultiEdit\|Write`; command `node "$CLAUDE_PROJECT_DIR"/.claude/factory/bin/scan-edited-file.ts`; timeout 60 seconds | the scan, after each edit ([SCAN-HOOK.md](SCAN-HOOK.md)) |
+| `hooks.PreToolUse` | matcher `Edit\|MultiEdit\|Write\|NotebookEdit\|Read\|Grep\|Glob\|Bash`; command `node "$CLAUDE_PROJECT_DIR"/factory/bin/guard.ts`; timeout 30 seconds | the guard, before each of those tools ([GUARD.md](GUARD.md)) |
+| `hooks.PostToolUse` | matcher `Edit\|MultiEdit\|Write`; command `node "$CLAUDE_PROJECT_DIR"/factory/bin/scan-edited-file.ts`; timeout 60 seconds | the scan, after each edit ([SCAN-HOOK.md](SCAN-HOOK.md)) |
 
 More on each:
 
@@ -25,15 +25,15 @@ More on each:
   `readings/<component>/`, the reader's answer and the readings `read-back.ts save` writes
   from it; `breaker/`, the breaker's scratch folders; and the short-lived folders of `make report`
   and `make test-lean`. Every tool reads it through one module,
-  `.claude/factory/src/util/transient-dir.ts`: the value of `FACTORY_TRANSIENT_DIR` when
+  `factory/src/util/transient-dir.ts`: the value of `FACTORY_TRANSIENT_DIR` when
   that is an absolute path, otherwise `/tmp/lean-factory`. The `makefile` asks the same
   module.
 - **The guard's matcher** is the list `GUARDED_TOOLS` in
-  `.claude/factory/src/guard/request.ts`, joined by `|`. A tool that is not in the matcher
+  `factory/src/guard/request.ts`, joined by `|`. A tool that is not in the matcher
   never reaches the guard.
 - **Both commands are paths below the project folder.** Claude Code has to start in
   `workspace/`: that is where this settings file is, and where
-  `.claude/factory/bin/guard.ts` is.
+  `factory/bin/guard.ts` is.
 - **The timeouts** are set on purpose. The settings test accepts 10 to 120 seconds.
 
 What the file leaves out, on purpose: no default permission mode, no `deny` or `ask` list,
@@ -76,15 +76,15 @@ Change these together:
 1. `env.FACTORY_TRANSIENT_DIR` in `.claude/settings.local.json`.
 2. `permissions.additionalDirectories` there.
 3. The two `permissions.allow` entries there. Keep the two leading slashes.
-4. `DEFAULT_TRANSIENT_DIR` in `.claude/factory/src/util/transient-dir.ts`, so that a tool
+4. `DEFAULT_TRANSIENT_DIR` in `factory/src/util/transient-dir.ts`, so that a tool
    started outside Claude Code looks in the same place. Such a tool does not get the `env`
    block: a terminal of your own uses the default unless you export the variable there.
-5. The value `.claude/factory/tests/guard/settings.test.ts` pins.
+5. The value `factory/tests/guard/settings.test.ts` pins.
 
 Then run the tests of the guard, which fail while the places disagree:
 
 ```sh
-node .claude/factory/bin/run-tests.ts .claude/factory tests/guard
+node factory/bin/run-tests.ts factory tests/guard
 ```
 
 Some prose names the default path too. From the repository root this lists every file:

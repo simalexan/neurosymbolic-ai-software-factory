@@ -17,12 +17,12 @@ All paths below are relative to `workspace/`. The hook is wired in
 
 ```
 PostToolUse, matcher Edit|MultiEdit|Write:
-node "$CLAUDE_PROJECT_DIR"/.claude/factory/bin/scan-edited-file.ts
+node "$CLAUDE_PROJECT_DIR"/factory/bin/scan-edited-file.ts
 ```
 
-The scan is in `.claude/factory/src/scan/`: the lexer in `lexer.ts`, the lists in
+The scan is in `factory/src/scan/`: the lexer in `lexer.ts`, the lists in
 `rules.ts`, the engine in `scan-lean.ts`, the file classes in `file-class.ts`. Tests are in
-`.claude/factory/tests/scan/` (fast) and `.claude/factory/tests/lean/scan/` (compares the
+`factory/tests/scan/` (fast) and `factory/tests/lean/scan/` (compares the
 lexer with Lean itself).
 
 What the hook answers:
@@ -57,8 +57,8 @@ The hook sees only edits made with the three file tools. A Lean file changed thr
 shell is scanned when the gate runs.
 
 ```sh
-node .claude/factory/bin/scan.ts components/bell/Impl.lean
-node .claude/factory/bin/scan.ts --class generated components/bell/Certs/Q1_all.lean
+node factory/bin/scan.ts components/bell/Impl.lean
+node factory/bin/scan.ts --class generated components/bell/Certs/Q1_all.lean
 ```
 
 Usage: `scan.ts [--class frozen|written|generated|auto] <file>...`. It prints
@@ -225,7 +225,7 @@ elaborator, whose results the kernel still checks, and hints to the compiler tha
 change what a definition computes. A certificate file carries no attribute.
 
 **Reserved keywords** are listed per class in `ALLOWED_KEYWORDS` in
-`.claude/factory/src/scan/rules.ts`. For a certificate file the whole list is `Prop`,
+`factory/src/scan/rules.ts`. For a certificate file the whole list is `Prop`,
 `Type`, `abbrev`, `by`, `def`, `end`, `import`, `in`, `namespace`, `noncomputable`, `open`,
 `set_option` and `theorem`.
 
@@ -247,14 +247,14 @@ change what a definition computes. A certificate file carries no attribute.
 | A file changed through the shell | the hook does not; the gate's `scan` check does |
 | Syntax a file declares for itself | not modelled, and not needed: the scan refuses the declaration |
 
-`.claude/factory/tests/scan/scan-cheats.test.ts` fixes, file by file, what the scan finds in
+`factory/tests/scan/scan-cheats.test.ts` fixes, file by file, what the scan finds in
 the 55 cheat files that were tried before the kit was built, and names the ones it stays
 silent on with the reason.
 
 Limits of the scan itself:
 
 - The token table is a snapshot of Lean 4.36.0 with `Init` and `Std`. After a toolchain
-  change `.claude/factory/tests/lean/scan/parser-tables.test.ts` fails until the table is
+  change `factory/tests/lean/scan/parser-tables.test.ts` fails until the table is
   generated again.
 - False refusals of honest code are possible and cheap to repair: a constructor, field or
   variable named `stop`, `admit`, `impossible` or `native`; a plain string with `{`; an
@@ -263,12 +263,12 @@ Limits of the scan itself:
 
 ## Adding a rule
 
-1. **Write the test first**, in `.claude/factory/tests/scan/`: `scan-written.test.ts`,
+1. **Write the test first**, in `factory/tests/scan/`: `scan-written.test.ts`,
    `scan-frozen.test.ts` or `scan-generated.test.ts` for the class, with the construct in
    every spelling you can think of and with the honest text that must still pass.
    `scan-honest.test.ts` holds a corpus of honest files that must stay clean.
 2. Decide which kind of list it is. A reserved keyword: take it off `WRITTEN_KEYWORDS` in
-   `.claude/factory/src/scan/rules.ts`, or map it to a rule in `KEYWORD_RULES`. A tactic or
+   `factory/src/scan/rules.ts`, or map it to a rule in `KEYWORD_RULES`. A tactic or
    a constant: add it to `BANNED_WORDS` or `BANNED_NAME_PARTS`. An attribute or an option:
    the lists are `PROOF_ATTRIBUTES` and `NUMERIC_OPTIONS`.
 3. For a new rule id, add it to the type `RuleId` and give it a message in `messageFor`:
@@ -277,7 +277,7 @@ Limits of the scan itself:
 4. Run both suites:
 
    ```sh
-   node .claude/factory/bin/run-tests.ts .claude/factory tests/scan
+   node factory/bin/run-tests.ts factory tests/scan
    make test-lean AREA=scan
    ```
 

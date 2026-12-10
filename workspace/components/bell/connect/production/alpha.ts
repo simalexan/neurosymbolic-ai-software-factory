@@ -2,7 +2,7 @@
 // terms are made into production data (γ). A person approves this file by its SHA-256; the harness
 // writes that hash into connect/observed.json as production.alpha, and the connect gate compares it
 // with the approved one. Production's step is imported from production, never copied.
-import { defineAdapter } from "../../../../.claude/factory/src/observe/observe.ts";
+import { defineAdapter } from "../../../../factory/src/observe/observe.ts";
 import { handleMessage, initialRecord, type BellAction, type BellRecord, type WireMessage } from "./bell.ts";
 
 const BELL = "bell-1";

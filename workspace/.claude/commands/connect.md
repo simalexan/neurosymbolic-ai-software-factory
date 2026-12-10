@@ -36,7 +36,7 @@ suggest `/freeze <component>`.
    `Bound:` line of `Spec.lean`:
 
    ```
-   node .claude/factory/bin/trust-list.ts <component>
+   node factory/bin/trust-list.ts <component>
    ```
 
 2. **Choose the tie**, with AskUserQuestion, cheapest first: one data file that both the Lean and
@@ -54,7 +54,7 @@ suggest `/freeze <component>`.
    ```
 
    It writes `connect/table.json` and generates `Table.lean` with
-   `node .claude/factory/bin/connect.ts table <component>`, whose `note:` line says when
+   `node factory/bin/connect.ts table <component>`, whose `note:` line says when
    `make lakefile COMPONENT=<component>` is due. `Impl.lean` must build its handler from the
    table; no tool checks that it does. `Impl.lean` changed, so start a `factory-gate`:
 
@@ -64,11 +64,11 @@ suggest `/freeze <component>`.
 
    The table is tied on the Lean side only at `VERDICT green`. Production must read the very same
    file; TypeScript can use `loadTable` and `lookupRow` from
-   `.claude/factory/src/connect/load-table.ts`, which refuse what the generator refuses.
+   `factory/src/connect/load-table.ts`, which refuse what the generator refuses.
 4. **One contract test per assumption.** List them:
 
    ```
-   node .claude/factory/bin/connect.ts contracts <component>
+   node factory/bin/connect.ts contracts <component>
    ```
 
    It ends in `CONTRACTS pass (…)` or `CONTRACTS fail (…)` and runs nothing. For each assumption
@@ -79,7 +79,7 @@ suggest `/freeze <component>`.
    once `connect/contracts/` holds a test file:
 
    ```
-   node .claude/factory/bin/run-tests.ts components/<component> connect/contracts
+   node factory/bin/run-tests.ts components/<component> connect/contracts
    ```
 
    Read the line of counts, not only the last line: one passing test beside three skipped ones
@@ -94,7 +94,7 @@ suggest `/freeze <component>`.
    asks:
 
    ```
-   node .claude/factory/bin/observe.ts <component>
+   node factory/bin/observe.ts <component>
    ```
 
    For an adapter elsewhere, add `--adapter <file>`. It writes `connect/observed.json`, or ends in
@@ -102,7 +102,7 @@ suggest `/freeze <component>`.
    goes back to the person who approves it. Its first line ends with the commit it recorded, or
    with `with no commit recorded (…)` when the adapter's folder is in no repository or one with no
    commit yet; say which to the person. The writer then generates `Observed.lean` with
-   `node .claude/factory/bin/connect.ts observed <component>` and proves each goal of
+   `node factory/bin/connect.ts observed <component>` and proves each goal of
    `Observed.handler` in `ObservedProofs.lean`.
 6. **The person approves the abstraction.** Show the adapter's source, the abstract states of
    `connect/observed.json` and the depth. `connect/alpha.sha256` holds the adapter's SHA-256 and

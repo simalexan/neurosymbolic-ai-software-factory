@@ -14,7 +14,7 @@ what saves a round with them. The Lean pitfalls and the tactic ladder are in the
 ## The templates
 
 Before you write a file, read its template and the `README.md` beside it, under
-`.claude/factory/templates/component/`. They are one complete placeholder component, a bell, that
+`factory/templates/component/`. They are one complete placeholder component, a bell, that
 passes both gates. **No tool copies a template**: write the component's own file after it,
 replace every declaration, and keep the shape the README lists. A green template says the shape
 is accepted, nothing about what you write after it.
@@ -28,7 +28,7 @@ is accepted, nothing about what you write after it.
 | `model` | `Model.lean`, `model.json`, `tools/model.ts` |
 
 The task `connect` has no template: the table format is in the header comment of
-`.claude/factory/src/connect/table-format.ts`, and the observed step is shown by the sample's own
+`factory/src/connect/table-format.ts`, and the observed step is shown by the sample's own
 files, `components/bell/connect/production/alpha.ts` and `components/bell/ObservedProofs.lean`.
 
 ## The goals file (task `spec`)
@@ -75,7 +75,7 @@ def Goal1 (h : Handler) : Prop :=
 ```
 
 `factory.json` names what must be proven; its type is `Manifest` in
-`.claude/factory/src/types.ts`. Every key is required and an unknown key is an error. `bridge` is
+`factory/src/types.ts`. Every key is required and an unknown key is an error. `bridge` is
 `null` without sub-goals; keep `requireWrongVersionPerGoal` at `true` unless your prompt says
 otherwise. The template's:
 
@@ -190,7 +190,7 @@ theorem noDedupe_breaks_goal1 : ¬ Spec.Goal1 Wrong.noDedupe :=
   Factory.not_of_check Check.goal1 Wrong.noDedupe ({ calls := [Spec.Call.press, Spec.Call.press], pressed := true } : Check.World) (by decide +kernel) (by decide +kernel)
 ```
 
-- **The probe first.** Once `Impl.lean` builds, run `node .claude/factory/bin/probe.ts <name>`
+- **The probe first.** Once `Impl.lean` builds, run `node factory/bin/probe.ts <name>`
   before you write a proof. For the implementation, each rule switched off, and each wrong version,
   it tries every history up to six calls in compiled Lean and prints each counterexample with
   `proof: Factory.not_of_check …`, a term Lean has checked. A counterexample for `Impl.handler`
@@ -206,7 +206,7 @@ theorem noDedupe_breaks_goal1 : ¬ Spec.Goal1 Wrong.noDedupe :=
 - **A wrong version that will not break its goal is a finding**: the goal may say nothing. Say
   so in `backToThePerson`; never swap in an unrealistic mistake to make the count.
 - **`tools/model.ts`** default-exports the model definition for the search tool. Keep the
-  template's import line, `../../../.claude/factory/src/evidence/model.ts`, and the eight keys
+  template's import line, `../../../factory/src/evidence/model.ts`, and the eight keys
   of the definition; its type is in that file. Plain deterministic TypeScript, ESM, relative
   imports ending in `.ts`, `import type`, no enum, no dependency.
 - **Everything `model.json` names is declared in `Model.lean`**; the evidence gate checks it
@@ -226,7 +226,7 @@ the adapter and the proofs; the person runs the harness and approves the abstrac
 write the rest.
 
 - **The adapter** default-exports `defineAdapter({…})` from
-  `.claude/factory/src/observe/observe.ts`; its type `Adapter` there lists the keys. It imports
+  `factory/src/observe/observe.ts`; its type `Adapter` there lists the keys. It imports
   production's initial record and step function, never a copy. `alpha.state` maps a record to a
   flat object of booleans, whole numbers and short words, and `alpha.response` a response to a
   constructor name of the Spec's response type. `gamma` gives, per abstract state and per call,
@@ -238,9 +238,9 @@ write the rest.
   the adapter in `connect/production/`; a real component keeps both with its production code.
 - **You never run the harness**: it runs production's code, and the guard refuses `observe.ts`
   to every agent. Say in `backToThePerson` that the person runs
-  `node .claude/factory/bin/observe.ts <name>` and approves the adapter by its hash,
+  `node factory/bin/observe.ts <name>` and approves the adapter by its hash,
   `connect/alpha.sha256`, which `factory.json` freezes.
-- **`Observed.lean`** is generated: run `node .claude/factory/bin/connect.ts observed <name>`, never
+- **`Observed.lean`** is generated: run `node factory/bin/connect.ts observed <name>`, never
   edit it. It declares `inductive Observed.State` with one constructor `s<i>` per abstract state
   and `def Observed.handler : Spec.Handler`, a `match` with one arm per row.
 - **`ObservedProofs.lean`** imports `Observed`, and `Bridge` when you use it, and declares in

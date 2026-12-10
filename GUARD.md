@@ -15,13 +15,13 @@ hook is wired in `.claude/settings.local.json` (see [SETTINGS.md](SETTINGS.md)):
 
 ```
 PreToolUse, matcher Edit|MultiEdit|Write|NotebookEdit|Read|Grep|Glob|Bash:
-node "$CLAUDE_PROJECT_DIR"/.claude/factory/bin/guard.ts
+node "$CLAUDE_PROJECT_DIR"/factory/bin/guard.ts
 ```
 
-The engine is in `.claude/factory/src/guard/`, the rule list in
-`.claude/factory/src/guard/rules.ts`, the single rules in `.claude/factory/src/guard/rules/`
-and the shell reader in `.claude/factory/src/guard/shell/`. Tests are in
-`.claude/factory/tests/guard/`.
+The engine is in `factory/src/guard/`, the rule list in
+`factory/src/guard/rules.ts`, the single rules in `factory/src/guard/rules/`
+and the shell reader in `factory/src/guard/shell/`. Tests are in
+`factory/tests/guard/`.
 
 **Neither this hook nor the scan hook was seen at work in a live Claude Code session.**
 Every test feeds the hook an input of the documented shape through a child process. What
@@ -150,11 +150,11 @@ started in the workspace root:
 ```
 make build|evidence|check-spec COMPONENT=<name>
 make factory-proof-gate|factory-evidence-gate|factory-connect-gate COMPONENT=<name> [PARANOID=1]
-node .claude/factory/bin/<ask|evidence|scan|check-spec|lakefile|connect|trust-list|probe>.ts <words>
+node factory/bin/<ask|evidence|scan|check-spec|lakefile|connect|trust-list|probe>.ts <words>
 ```
 
 No quote, variable, pipe, redirection or second command fits a plain word, so nothing rides
-along; `node .claude/factory/bin/ask.ts bell --question Q1 | head` gets no decision. A
+along; `node factory/bin/ask.ts bell --question Q1 | head` gets no decision. A
 `--components-dir` may only name, in full, a folder inside the transient directory that is
 not the reader's. It is the last rule, so every rule that can refuse a command was asked
 first. What it gives up: `ask.ts` and `evidence.ts` load the component's `tools/model.ts`,
@@ -172,7 +172,7 @@ every agent. `generate`, `ask` and `check` record no answer and show no verdict 
 answered; rule 22 lets the main session run them with no prompt, only as
 
 ```
-node .claude/factory/bin/rows.ts generate|ask|check <component> [--bound <n>] [--per-goal <k>] [--keep]
+node factory/bin/rows.ts generate|ask|check <component> [--bound <n>] [--per-goal <k>] [--keep]
 ```
 
 from the workspace root, with no `--components-dir`. What keeps a row blind is not this guard:
@@ -203,9 +203,9 @@ Three notes on the rules for the main session:
 Run the trace from `workspace/`:
 
 ```sh
-node .claude/factory/bin/debug-guard.ts --tool Edit components/bell/Spec.lean
-node .claude/factory/bin/debug-guard.ts --agent factory-writer --tool Bash make factory-proof-gate COMPONENT=bell
-node .claude/factory/bin/debug-guard.ts --mode bypassPermissions --tool Bash make freeze COMPONENT=bell APPROVED_BY=x
+node factory/bin/debug-guard.ts --tool Edit components/bell/Spec.lean
+node factory/bin/debug-guard.ts --agent factory-writer --tool Bash make factory-proof-gate COMPONENT=bell
+node factory/bin/debug-guard.ts --mode bypassPermissions --tool Bash make freeze COMPONENT=bell APPROVED_BY=x
 ```
 
 Usage: `debug-guard.ts [--agent <role>] [--mode <permission mode>] [--cwd <dir>] [--workspace <dir>] --tool <Tool> <path or command>`.
@@ -250,7 +250,7 @@ What the guard does when it cannot do its work:
 | a damaged `frozen.sha256` | the files stay protected: the four required files, and every line that still reads as a hash and a path | breaking the record is not a way around the guard |
 
 One case fails open, and it cannot be otherwise from inside the hook: **a hook that cannot
-start.** By the hook protocol as `.claude/factory/src/guard/hook.ts` records it, an exit
+start.** By the hook protocol as `factory/src/guard/hook.ts` records it, an exit
 code other than 0 and 2 is shown as a hook error and the call goes on. A `node` that is
 missing, or that cannot run a `.ts` file, ends that way on every tool call. The seat belt
 is then off, with a notice. The settings do not turn that into a refusal. This was read,
@@ -261,21 +261,21 @@ not observed.
 - **Rule order.** `rules.ts` holds one ordered `RULES` array. The first answer wins, so the
   two roles that live on a whitelist come first, the rules for everyone before a role's own
   allowance, the rules that name a reason before the refusal of an unreadable command, and
-  the writer's allowance last. `.claude/factory/tests/guard/reasons.test.ts` pins the ids,
+  the writer's allowance last. `factory/tests/guard/reasons.test.ts` pins the ids,
   the order and these invariants.
 - **The transient directory.** The guard reads it through
-  `.claude/factory/src/util/transient-dir.ts`, the one module every tool uses:
+  `factory/src/util/transient-dir.ts`, the one module every tool uses:
   `FACTORY_TRANSIENT_DIR` when it is an absolute path, otherwise `/tmp/lean-factory`. The
   reader's folder is `<transient>/readback/` and the breaker's `<transient>/breaker/`.
   **Three places in `.claude/settings.local.json` name it and must agree**: `env`,
   `permissions.additionalDirectories` and the two `permissions.allow` entries.
-  `.claude/factory/tests/guard/settings.test.ts` fails when they do not.
+  `factory/tests/guard/settings.test.ts` fails when they do not.
   [SETTINGS.md](SETTINGS.md) says what else to change when it moves. Do not put it under a
   folder named `.claude`: factory agents could then write none of their scratch files.
 - **The writer's allowance.** The goals and tools are the three sets `COMPONENT_GOALS`,
-  `GATE_GOALS` and `TOOLS` in `.claude/factory/src/guard/rules/writer-runs-kit-tools.ts`.
+  `GATE_GOALS` and `TOOLS` in `factory/src/guard/rules/writer-runs-kit-tools.ts`.
 - **The rows.** The person's subcommands and the main session's are the sets `ROWS_PERSON` and
-  `ROWS_SESSION` in `.claude/factory/src/guard/shell/runs.ts`.
+  `ROWS_SESSION` in `factory/src/guard/shell/runs.ts`.
 - **The goal names.** The guard matches `build`, `evidence`, `check-spec`, `freeze`,
   `kit-freeze`, `factory-proof-gate`, `factory-evidence-gate`, `factory-connect-gate`,
   `observed-rerun` and `factory-component-gates` letter for letter. Rename a goal in the `makefile`
@@ -285,14 +285,14 @@ not observed.
 
 ## Adding a rule
 
-1. **Write the test first.** A decision test in `.claude/factory/tests/guard/`, beside
+1. **Write the test first.** A decision test in `factory/tests/guard/`, beside
    `table.test.ts` for a file tool or `shell-rules.test.ts` for a shell command. The
    helpers in `helpers.ts` build a workspace in a temporary folder with one frozen and one
    unfrozen component and answer `deny:<id>`, `ask:<id>`, `allow:<id>` or `none`.
-2. Add the id to `EXPECTED_ORDER` in `.claude/factory/tests/guard/reasons.test.ts`, and a
+2. Add the id to `EXPECTED_ORDER` in `factory/tests/guard/reasons.test.ts`, and a
    call that the rule refuses to `everyRefusal` there. That test holds every deny reason to
    one or two sentences that start with what to do and hold no line break.
-3. Write the rule as one module under `.claude/factory/src/guard/rules/`: an object with
+3. Write the rule as one module under `factory/src/guard/rules/`: an object with
    `id`, a one-line `about` that starts with whom it binds, and `decide(request, world)`,
    which returns `allow(…)`, `ask(…)`, `deny(…)` or `null`. `frozen-file.ts` is the
    simplest model for a file tool, `agent-records-nothing.ts` for a shell command. For a
@@ -302,7 +302,7 @@ not observed.
 5. Run the tests and trace a call:
 
    ```sh
-   node .claude/factory/bin/run-tests.ts .claude/factory tests/guard
+   node factory/bin/run-tests.ts factory tests/guard
    ```
 
 ## What the guard does not stop

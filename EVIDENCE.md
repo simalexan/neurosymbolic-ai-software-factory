@@ -7,8 +7,8 @@ of the machine. The program that found the answer is never trusted.
 
 All paths below are relative to `workspace/`, the directory you start Claude Code in. The
 exact text of a certificate file and the names of the Lean library are fixed in
-[workspace/.claude/factory/lean/README.md](workspace/.claude/factory/lean/README.md). The
-file formats are in [workspace/.claude/factory/README.md](workspace/.claude/factory/README.md).
+[workspace/factory/lean/README.md](workspace/factory/lean/README.md). The
+file formats are in [workspace/factory/README.md](workspace/factory/README.md).
 
 ## How the pieces fit
 
@@ -31,9 +31,9 @@ Two tools read them, and one gate decides:
 4. `report.ts` puts the checked answers, and the map of what holds up each one, into
    `REPORT.md`.
 
-The source is in `.claude/factory/src/evidence/`, the Lean library in
-`.claude/factory/lean/`, the tests in `.claude/factory/tests/evidence/` (fast),
-`.claude/factory/tests/lean/evidence/` and `.claude/factory/tests/lean/certlib/` (both run
+The source is in `factory/src/evidence/`, the Lean library in
+`factory/lean/`, the tests in `factory/tests/evidence/` (fast),
+`factory/tests/lean/evidence/` and `factory/tests/lean/certlib/` (both run
 Lean).
 
 ## What an answer claims, and what it rests on
@@ -48,7 +48,7 @@ An answer is a Lean theorem in a certificate module, with one of two statements:
 It rests on:
 
 - **Lean's kernel.**
-- **Five definitions** in `.claude/factory/lean/Factory/Statements.lean`: `Machine`,
+- **Five definitions** in `factory/lean/Factory/Statements.lean`: `Machine`,
   `Machine.run`, `Machine.Never`, `Machine.Sometimes` and `FalseAsWritten`. The file also holds
   the five that state the behaviour rows, is 87 lines and imports nothing. It is the part of the
   library a reader has to believe.
@@ -66,7 +66,7 @@ certificate can only make Lean refuse an honest answer.
 ## The model type
 
 `tools/model.ts` default-exports a model definition. The type is `Model<S, E>` in
-`.claude/factory/src/evidence/model.ts`, with exactly these eight keys:
+`factory/src/evidence/model.ts`, with exactly these eight keys:
 
 | Key | Type | Meaning |
 | :-- | :-- | :-- |
@@ -82,7 +82,7 @@ certificate can only make Lean refuse an honest answer.
 The sample's definition, from `components/bell/tools/model.ts`:
 
 ```ts
-import { canonicalKey, defineModel, leanRecord } from "../../../.claude/factory/src/evidence/model.ts";
+import { canonicalKey, defineModel, leanRecord } from "../../../factory/src/evidence/model.ts";
 
 export default defineModel<State, Event>({
   switches: ["dedupe", "pressOnly", "genuine"],
@@ -126,7 +126,7 @@ rights.** There is no sandbox around it. The guard lets the writer agent run `as
 
 ## The search
 
-`explore` in `.claude/factory/src/evidence/search.ts` lists every state the machine can
+`explore` in `factory/src/evidence/search.ts` lists every state the machine can
 reach, breadth first: the start state is number 0, states are expanded in number order,
 and events are tried in their listed order. So the same model gives the same list on every
 run, and the first bad state on the list is a nearest one.
@@ -144,7 +144,7 @@ after the search relies on it.
 ## The tool's own check
 
 Before anything is written, `checkRows` and `checkSteps` in
-`.claude/factory/src/evidence/self-check.ts` ask of the evidence what Lean will ask, with
+`factory/src/evidence/self-check.ts` ask of the evidence what Lean will ask, with
 the TypeScript `step` in place of Lean's:
 
 - row 0 is the start state; no listed state is bad; every row has one successor per event;
@@ -255,7 +255,7 @@ The other choices, each from the same measurements:
 Lean never takes the tool's word for a step. Both checkers run `M.step`, Lean's own
 definition from `Model.lean`.
 
-**"No"**, `checkNever M bad cert` in `.claude/factory/lean/Factory/CheckNever.lean` and
+**"No"**, `checkNever M bad cert` in `factory/lean/Factory/CheckNever.lean` and
 `Rows.lean`:
 
 1. `checkStart`: the row at number 0 holds `M.init`.
@@ -280,15 +280,15 @@ accepted, is tested and not proven.
 Step 11 says that a bug planted in the search must be rejected by Lean. Three test files
 hold the kit to that:
 
-- `.claude/factory/tests/lean/evidence/planted.test.ts`: a search that skips one step,
+- `factory/tests/lean/evidence/planted.test.ts`: a search that skips one step,
   one that forgets which rule was removed, one that drops a reachable state, one that
   leaves an event out of every row, and a trace found for another machine. Lean rejects
   each, also where the "no" happens to be true. The last case is a TypeScript step that
   differs from the Lean step on one transition: it passes the tool's own check, and only
   Lean rejects it.
-- `.claude/factory/tests/lean/certlib/`: eight faulty certificates under
+- `factory/tests/lean/certlib/`: eight faulty certificates under
   `fixtures/Faults/`, each of which must fail on the line of the false claim.
-- `.claude/factory/tests/evidence/self-check.test.ts` (fast): the same kinds of fault
+- `factory/tests/evidence/self-check.test.ts` (fast): the same kinds of fault
   against the tool's own check, which must name the row.
 
 Run them with `make test-lean AREA=evidence` and `make test-lean AREA=certlib`.
@@ -301,7 +301,7 @@ a model with q questions and s switches has q × (s + 1) answers, each with its 
 certificate and each checked by the evidence gate.
 
 The map is then read off the verdict. For one switch and one question,
-`holdsUp` in `.claude/factory/src/report/section-model.ts` compares the checked answer of
+`holdsUp` in `factory/src/report/section-model.ts` compares the checked answer of
 the machine `model.json` names as the full machine with the checked answer of the machine it
 names for the switch. Both are Lean names, and the report prints them beside the sentences:
 
@@ -433,8 +433,8 @@ rules in full and names the fixture that compiles each form.
 From `workspace/`:
 
 ```sh
-node .claude/factory/bin/ask.ts bell --question Q1
-node .claude/factory/bin/ask.ts bell --question Q1 --without dedupe
+node factory/bin/ask.ts bell --question Q1
+node factory/bin/ask.ts bell --question Q1 --without dedupe
 make evidence COMPONENT=bell
 make factory-evidence-gate COMPONENT=bell
 ```
@@ -467,11 +467,11 @@ per answer, never more than a claim.
 
 A component that is being built elsewhere and moved into `components/` afterwards needs one
 thing for these two tools: its `tools/model.ts` imports the kit by
-`../../../.claude/factory/src/evidence/model.ts`, so the folder must be `<x>/components`
-with `<x>/.claude` a link to the workspace's `.claude`. Without the link:
+`../../../factory/src/evidence/model.ts`, so the folder must be `<x>/components`
+with `<x>/factory` a link to the workspace's `factory`. Without the link:
 
 ```
-FAIL model tools/model.ts could not be loaded: Cannot find module '<x>/.claude/factory/src/evidence/model.ts' imported from ./tools/model.ts
+FAIL model tools/model.ts could not be loaded: Cannot find module '<x>/factory/src/evidence/model.ts' imported from ./tools/model.ts
 ```
 
 The gates, `check-spec.ts`, `read-back.ts`, `freeze.ts`, `lakefile.ts` and `build.ts` need

@@ -32,8 +32,8 @@ already: a change needs a thaw first (Step 4 says what it costs).
 
    ```
    make check-spec COMPONENT=<component>
-   node .claude/factory/bin/read-back.ts status <component> --readings
-   node .claude/factory/bin/rows.ts check <component>
+   node factory/bin/read-back.ts status <component> --readings
+   node factory/bin/rows.ts check <component>
    ```
 
    Unless they end in `CHECK-SPEC pass`, `READ-BACK clear: nothing blocks approval` and
@@ -44,7 +44,7 @@ already: a change needs a thaw first (Step 4 says what it costs).
    it); each assumption and bound, as
 
    ```
-   node .claude/factory/bin/trust-list.ts <component>
+   node factory/bin/trust-list.ts <component>
    ```
 
    prints them (the proofs take the assumptions as given until a contract test checks them); each
@@ -77,7 +77,7 @@ already: a change needs a thaw first (Step 4 says what it costs).
    back to the person and is frozen again. It costs a thaw, which the person confirms,
 
    ```
-   node .claude/factory/bin/freeze.ts <component> --thaw --approved-by "<name>"
+   node factory/bin/freeze.ts <component> --thaw --approved-by "<name>"
    ```
 
    then the change through `/goals` or `/spec` with a new reader, the breaker and the rows (the

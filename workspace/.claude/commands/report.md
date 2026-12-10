@@ -54,7 +54,7 @@ there is nothing to report on goals nobody approved; suggest `/freeze <component
 3. **Check the words**:
 
    ```
-   node .claude/factory/bin/check-claims.ts components/<component>/REPORT.md
+   node factory/bin/check-claims.ts components/<component>/REPORT.md
    ```
 
    It ends in `CLAIMS pass (…)` or `CLAIMS fail (…)`; the report tool refuses a report that fails

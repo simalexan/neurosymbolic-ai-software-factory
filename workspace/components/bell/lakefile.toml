@@ -3,7 +3,7 @@ defaultTargets = ["Component"]
 
 [[require]]
 name = "factory"
-path = "../../.claude/factory/lean"
+path = "../../factory/lean"
 
 [[lean_lib]]
 name = "Component"

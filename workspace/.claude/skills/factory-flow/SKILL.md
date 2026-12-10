@@ -64,7 +64,7 @@ An agent's answer is not a pass. Quote its `verdictLine` or `verdict`, never you
 
 ## The person's own steps
 
-`make freeze`, `node .claude/factory/bin/freeze.ts <component> --thaw --approved-by <name>`, every
+`make freeze`, `node factory/bin/freeze.ts <component> --thaw --approved-by <name>`, every
 `read-back.ts resolve`, and every `rows.ts answer`, `rows.ts add` and `rows.ts resolve` record a
 decision of the person under the name they give. The guard asks the person to confirm each, and
 refuses `rows.ts` to every agent. In a session that skips permission prompts the guard refuses
@@ -77,7 +77,7 @@ two answers `allowed` and `forbidden`, and nothing more: no verdict, no reason, 
 guess. Nothing the tools write before the last answer shows a verdict either. Lean's verdict comes
 with `rows.ts check`, once every row is answered, and only then is it shown.
 
-The production harness, `node .claude/factory/bin/observe.ts <component>` and
+The production harness, `node factory/bin/observe.ts <component>` and
 `make observed-rerun COMPONENT=<component>`, runs production's own code: the guard asks the person
 before each and refuses both to every agent. The approval of its abstraction is the freeze of
 `connect/alpha.sha256`, with the goals.
@@ -96,7 +96,7 @@ before each and refuses both to every agent. The approval of its abstraction is 
 A changed goal goes back to the person and is frozen again; a typo in a goal is a changed goal.
 
 1. The thaw, which the person confirms:
-   `node .claude/factory/bin/freeze.ts <component> --thaw --approved-by <name>`. It prints
+   `node factory/bin/freeze.ts <component> --thaw --approved-by <name>`. It prints
    `THAWED <component> by <name>: removed frozen.sha256 and approval.json. The goals are open again.`
    Both gates are red at `frozen` and `approval` until the next freeze.
 2. `/goals <component>` for a sentence, `/spec <component>` for the Lean: a new read-back, the

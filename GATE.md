@@ -8,7 +8,7 @@ lines and the same verdict file.
 
 All paths below are relative to `workspace/`, the directory you start Claude Code in. The
 file formats, every tool with its usage line and exit codes, and the fault lists are in
-[workspace/.claude/factory/README.md](workspace/.claude/factory/README.md). The process the
+[workspace/factory/README.md](workspace/factory/README.md). The process the
 gate serves is [FACTORY.md](FACTORY.md), steps 9, 11 and 13.
 
 ## How the pieces fit
@@ -16,36 +16,36 @@ gate serves is [FACTORY.md](FACTORY.md), steps 9, 11 and 13.
 A component is one folder, `components/<name>/`. A person approves its goals once and
 `freeze.ts` records their hashes. Writer agents then write the implementation, the proofs,
 the wrong versions and the model. Nothing an agent says about that work counts. A make goal
-starts `.claude/factory/bin/gate.ts`, and the verdict is the line that program prints.
+starts `factory/bin/gate.ts`, and the verdict is the line that program prints.
 
 The pieces:
 
-- `.claude/factory/bin/gate.ts`: the command line.
-- `.claude/factory/src/gate/`: `run-gate.ts` holds the order of the checks; `text-checks.ts`
+- `factory/bin/gate.ts`: the command line.
+- `factory/src/gate/`: `run-gate.ts` holds the order of the checks; `text-checks.ts`
   the checks that read text; `build.ts`, `hermetic.ts` and `tree.ts` the build; `audit.ts`,
   `audit-request.ts` and `audit-lines.ts` the audit; `kernel.ts` and `kernel-independent.ts`
   the kernel re-checks; `outcome.ts` what is concluded; `verdict.ts` what is printed;
   `pins.ts` everything that is pinned.
-- `.claude/factory/audit/`: the auditor, a Lean program of its own
-  ([its README](workspace/.claude/factory/audit/README.md)).
-- `.claude/factory/lean/`: the certificate library `Factory`
-  ([its README](workspace/.claude/factory/lean/README.md)).
-- `.claude/factory/kit.sha256`: the record of the kit's own Lean files.
+- `factory/audit/`: the auditor, a Lean program of its own
+  ([its README](workspace/factory/audit/README.md)).
+- `factory/lean/`: the certificate library `Factory`
+  ([its README](workspace/factory/lean/README.md)).
+- `factory/kit.sha256`: the record of the kit's own Lean files.
 - `makefile`: the goals `factory-proof-gate`, `factory-evidence-gate`, `factory-connect-gate`,
   `observed-rerun`, `factory-component-gates`, `factory-final-gate` and `kit-freeze`.
-- `.claude/factory/src/rows/`: the behaviour rows. `gate.ts` holds the gate's part (which frozen
+- `factory/src/rows/`: the behaviour rows. `gate.ts` holds the gate's part (which frozen
   rows it decides again, the `Rows.lean` it renders into its own tree, the build that leaves out
   a row that no longer compiles), `lean.ts` the renderer, `record.ts` the strict reader of the
   rows in `approval.json`, `coverage.ts` the clearing rule; the rest is the rows tool's and the
   probe's, and no part of the gate.
-- `.claude/factory/src/connect/observed-format.ts`, `observed-lean.ts` and `observed-check.ts`:
+- `factory/src/connect/observed-format.ts`, `observed-lean.ts` and `observed-check.ts`:
   the reader of `connect/observed.json`, the generator of `Observed.lean` and the `observed`
-  check of the connect gate. The harness that writes the file, `.claude/factory/bin/observe.ts`
-  with `.claude/factory/src/observe/`, is no part of the gate: the gate never runs it.
+  check of the connect gate. The harness that writes the file, `factory/bin/observe.ts`
+  with `factory/src/observe/`, is no part of the gate: the gate never runs it.
 - `.claude/commands/gate.md`: `/gate <component>`, which explains a red verdict.
-- `.claude/factory/tests/gate/` (fast) and `.claude/factory/tests/lean/gate/` (runs Lean); for
-  the connect gate also `.claude/factory/tests/connect/`, `.claude/factory/tests/observe/` and
-  `.claude/factory/tests/lean/observed/`.
+- `factory/tests/gate/` (fast) and `factory/tests/lean/gate/` (runs Lean); for
+  the connect gate also `factory/tests/connect/`, `factory/tests/observe/` and
+  `factory/tests/lean/observed/`.
 
 ## What a green verdict claims
 
@@ -79,10 +79,10 @@ What that leaves you to trust, by name:
 | :-- | :-- | :-- |
 | Lean's kernel | the toolchain | it checks every proof; nothing in the kit checks it |
 | The approved goals and every `Assumption:` line | `Spec.lean`, `goals.md`, `world.md` | a person approves them; Lean checks proofs, not whether a goal says enough |
-| Ten definitions: `Machine`, `Machine.run`, `Machine.Never`, `Machine.Sometimes`, `FalseAsWritten`; for the rows `answers`, `Decides`, `Forbids`, `AllowedUpTo`, `both` | `.claude/factory/lean/Factory/Statements.lean` | every answer, every row and every tie of a check to its goal is stated with them; the file imports nothing |
-| Which frozen rows are held to which statement, and the clearing rule | `.claude/factory/src/rows/gate.ts`, `lean.ts` (the names of `Rows.calls_<k>`, `Rows.answers_<k>`, `Rows.bound` are compared, their values are rendered from `approval.json`), `record.ts`, `coverage.ts`; `rowsObligations` in `src/gate/audit-request.ts`; the `rows` check in `src/gate/outcome.ts` | a row's statement is built from the person's frozen answer and the frozen goal; a fault here could hold a row to the wrong statement |
-| The auditor's loader call, term walk, statement comparison and two allow-lists | `.claude/factory/audit/Auditor/` | its README lists each part |
-| The gate's TypeScript and Node | `.claude/factory/src/`, `.claude/factory/bin/gate.ts` | a program cannot vouch for its own bytes; that is for version control and review |
+| Ten definitions: `Machine`, `Machine.run`, `Machine.Never`, `Machine.Sometimes`, `FalseAsWritten`; for the rows `answers`, `Decides`, `Forbids`, `AllowedUpTo`, `both` | `factory/lean/Factory/Statements.lean` | every answer, every row and every tie of a check to its goal is stated with them; the file imports nothing |
+| Which frozen rows are held to which statement, and the clearing rule | `factory/src/rows/gate.ts`, `lean.ts` (the names of `Rows.calls_<k>`, `Rows.answers_<k>`, `Rows.bound` are compared, their values are rendered from `approval.json`), `record.ts`, `coverage.ts`; `rowsObligations` in `src/gate/audit-request.ts`; the `rows` check in `src/gate/outcome.ts` | a row's statement is built from the person's frozen answer and the frozen goal; a fault here could hold a row to the wrong statement |
+| The auditor's loader call, term walk, statement comparison and two allow-lists | `factory/audit/Auditor/` | its README lists each part |
+| The gate's TypeScript and Node | `factory/src/`, `factory/bin/gate.ts` | a program cannot vouch for its own bytes; that is for version control and review |
 
 ## Running it
 
@@ -95,9 +95,9 @@ make factory-connect-gate COMPONENT=bell
 or the tool directly:
 
 ```sh
-node .claude/factory/bin/gate.ts proof bell
-node .claude/factory/bin/gate.ts evidence bell --paranoid --json /tmp/lean-factory/verdicts/bell.evidence.json
-node .claude/factory/bin/gate.ts connect bell
+node factory/bin/gate.ts proof bell
+node factory/bin/gate.ts evidence bell --paranoid --json /tmp/lean-factory/verdicts/bell.evidence.json
+node factory/bin/gate.ts connect bell
 ```
 
 Usage: `gate.ts <proof|evidence|connect> <component> [--paranoid] [--json <file>] [--components-dir <dir>] [--keep]`
@@ -198,7 +198,7 @@ written as `\u{hex}`: the line shows what is there, in the order it is there.
 | Id | What it reads | What makes it fail | The cheat or mistake it is there for |
 | :-- | :-- | :-- | :-- |
 | `toolchain` | `lean-toolchain`; the answers of `lean --version`, `lake --version` and `lean --print-prefix`, each started through `elan run leanprover/lean4:v4.36.0` | the file is not exactly `leanprover/lean4:v4.36.0` and a newline; the toolchain is not installed (the gate installs nothing); the version, the commit `611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9` or the Lake version line differs | another Lean chosen by a nearby `lean-toolchain` file or by a variable; a changed pin |
-| `kit` | `.claude/factory/kit.sha256` and every `*.lean` and `lakefile.toml` under `lean/`, `audit/` and `src/gate/lean/` of the kit | the record does not parse; a file changed; a listed file is gone; a source file is not listed | a weakened certificate library, auditor or exporter |
+| `kit` | `factory/kit.sha256` and every `*.lean` and `lakefile.toml` under `lean/`, `audit/` and `src/gate/lean/` of the kit | the record does not parse; a file changed; a listed file is gone; a source file is not listed | a weakened certificate library, auditor or exporter |
 | `layout` | the names and kinds of everything in the component folder; `lakefile.toml` | a symlink, an unknown file or folder, `lakefile.lean`, a `lean-toolchain`, a `.lean` file outside the allowed set, two paths that differ only by letter case, a file that cannot be read; `lakefile.toml` missing or not the generated text; for the evidence gate, a certificate file `model.json` does not call for | a lakefile that runs code or switches the kernel off; a module nobody listed; a certificate compiled with no statement to hold it to |
 | `manifest` | `factory.json`, `wrong.json`; for the evidence gate `model.json` | not strict JSON (a key written twice is refused), an unknown or missing key, a value of the wrong form; the evidence gate with no `model.json` | a file that shows a person one value and hands the gate another |
 | `frozen` | `frozen.sha256` and each file it lists | the record is missing or malformed; it does not list exactly what `factory.json` freezes; a hash differs | a goal edited after approval |
@@ -247,7 +247,7 @@ observed step table is `connect/observed.json`; `connect.ts observed` generates 
 from it, an `Observed.handler : Spec.Handler` by lookup; the writer proves
 `Spec.Goal<n> Observed.handler` for each goal in `ObservedProofs.lean`, through `Bridge.holds`
 where there is a bridge; and the connect gate checks those proofs. The formats are in
-[workspace/.claude/factory/README.md](workspace/.claude/factory/README.md#connectobservedjson-and-observedlean).
+[workspace/factory/README.md](workspace/factory/README.md#connectobservedjson-and-observedlean).
 
 What each part does, and who runs it:
 
@@ -304,10 +304,10 @@ What is in the temporary tree, `<transient>/build/gate-XXXXXX/`:
 | Path in the tree | What it is | Where it comes from |
 | :-- | :-- | :-- |
 | `ws/lean-toolchain` | the pin | written by the gate from `pins.ts`, not copied |
-| `ws/.claude/factory/lean/` | the certificate library's sources | the bytes read from the kit |
+| `ws/factory/lean/` | the certificate library's sources | the bytes read from the kit |
 | `ws/components/<name>/*.lean`, `Certs/*.lean` | the Lean modules this gate compiles, and no other file | the bytes read from the component |
 | `ws/components/<name>/lakefile.toml` | the Lake configuration | generated by the gate for exactly those modules |
-| `ws/.claude/factory/audit/` | the auditor's sources | the bytes read from the kit, written after the component is compiled |
+| `ws/factory/audit/` | the auditor's sources | the bytes read from the kit, written after the component is compiled |
 | `helper/OwnExport.lean` | the exporter, paranoid level only | the bytes read from the kit, written just before it runs |
 | `snapshot/<name>/` | every component file the gate read | for the checks that read text |
 | `home/`, `lake-cache/` | empty folders | `HOME` and `LAKE_CACHE_DIR` of every child process |
@@ -327,7 +327,7 @@ defaultTargets = ["Component"]
 
 [[require]]
 name = "factory"
-path = "../../.claude/factory/lean"
+path = "../../factory/lean"
 
 [[lean_lib]]
 name = "Component"
@@ -446,7 +446,7 @@ all the others; the auditor's `replay` line re-checks them with the same kernel.
 
 **`kernel-independent`** runs only with `--paranoid`:
 
-1. The gate's own exporter, `.claude/factory/src/gate/lean/OwnExport.lean`, writes every
+1. The gate's own exporter, `factory/src/gate/lean/OwnExport.lean`, writes every
    constant of the component's modules, closed under what they depend on, to an export
    file. It loads the modules as data and runs no component code.
 2. The gate reads the export back. It must name the pinned Lean commit, hold every theorem
@@ -475,7 +475,7 @@ container rests on reading, not on a run; see
 
 ## How goal statuses and answers are derived
 
-One rule, in `.claude/factory/src/gate/outcome.ts`: **a theorem counts when its own line
+One rule, in `factory/src/gate/outcome.ts`: **a theorem counts when its own line
 `obligation:<id>` is ok and every check above the summary that is not such a line is ok
 too.** Those other checks are the ground the line stands on. An edited goal file, a build the gate did not
 make or a kernel that refused a declaration each mean that an ok line may not say what it
@@ -519,7 +519,7 @@ a world (its flags), the calls in order, the answers, one per call. Lean decides
 goals and a tool compares; a goal is cleared only through rows, or by the person's explicit choice
 to approve it without rows. The prose reading of `read-back.ts` stays, and may only block. The
 person's steps are in [WORKFLOW.md](WORKFLOW.md); the tool, `rows.ts`, and the record, `rows.json`,
-in [the factory README](workspace/.claude/factory/README.md).
+in [the factory README](workspace/factory/README.md).
 
 **How Lean decides a row.** The writer's `Check.lean` declares, per goal N that fits, a check of
 one history `Check.ok<N>` and a theorem `Check.goal<N>` that the goal holds exactly when every
@@ -594,7 +594,7 @@ It holds no time, no duration and no absolute path, so two runs over the same fi
 the same bytes. `tests/lean/gate/green.test.ts` runs two copies in two folders and compares.
 
 The input list has one line `<sha256><2 spaces><label>` per file, sorted by label:
-`lean-toolchain`, `.claude/factory/kit.sha256`, the 25 kit files, and of the component every
+`lean-toolchain`, `factory/kit.sha256`, the 25 kit files, and of the component every
 `.lean` file, `factory.json`, `goals.md`, `world.md`, `frozen.sha256`, `approval.json`,
 `lakefile.toml`, `wrong.json`, `connect/table.json` when there is one, `model.json` for the
 evidence gate, `connect/observed.json` and `connect/alpha.sha256` for the connect gate, and
@@ -640,7 +640,7 @@ By hand:
 2. For a `build` failure, the detail holds the first error by file, line and column.
    `make build COMPONENT=<name>` compiles the same files the same way and is quicker to
    repeat; its answer is never a verdict.
-3. For a `scan` failure, `node .claude/factory/bin/scan.ts <file>` lists every finding with
+3. For a `scan` failure, `node factory/bin/scan.ts <file>` lists every finding with
    what to write instead.
 4. For an auditor line, the detail says what was expected. The auditor's README has the
    full meaning of each id.
@@ -653,7 +653,7 @@ changing.
 
 ## The kit hash and `make kit-freeze`
 
-`.claude/factory/kit.sha256` lists, as `<64 hex><2 spaces><path>`, every `*.lean` and
+`factory/kit.sha256` lists, as `<64 hex><2 spaces><path>`, every `*.lean` and
 `lakefile.toml` under the kit's `lean/`, `audit/` and `src/gate/lean/`: 25 files today. The
 `kit` check reads it strictly and fails on a changed file, a missing file and a file that
 is not listed. With `kit` red the gate compiles nothing, for every component.
@@ -661,7 +661,7 @@ is not listed. With `kit` red the gate compiles nothing, for every component.
 After a deliberate change to one of those files:
 
 ```sh
-node .claude/factory/bin/kit-freeze.ts --check
+node factory/bin/kit-freeze.ts --check
 make kit-freeze
 ```
 
@@ -679,24 +679,24 @@ a verdict's `inputs` covers the kit: `make report COMPONENT=bell` writes it agai
 ## Adding a check
 
 1. **Write the failing test first.** For a check that reads text, a fast test beside
-   `.claude/factory/tests/gate/text-checks.test.ts`. For the gate as a whole, a red case in
-   `.claude/factory/tests/lean/gate/red.test.ts`: an overlay folder under
-   `.claude/factory/tests/lean/gate/fixtures/cases/` over the honest `bell` layer, with the
+   `factory/tests/gate/text-checks.test.ts`. For the gate as a whole, a red case in
+   `factory/tests/lean/gate/red.test.ts`: an overlay folder under
+   `factory/tests/lean/gate/fixtures/cases/` over the honest `bell` layer, with the
    first failing id pinned. Plant the fault the check is for and see the test fail for the
    right reason.
 2. Add the id at its place in the expected order: `GATE_IDS` in
-   `.claude/factory/tests/lean/gate/harness.ts` and the lists in
-   `.claude/factory/tests/lean/gate/green.test.ts`.
+   `factory/tests/lean/gate/harness.ts` and the lists in
+   `factory/tests/lean/gate/green.test.ts`.
 3. Write the check as a function that returns `{ id, ok, detail }`, with a one-line detail
    and no absolute path, and call it at its place in `judge` in
-   `.claude/factory/src/gate/run-gate.ts`. The order is part of what a verdict means.
+   `factory/src/gate/run-gate.ts`. The order is part of what a verdict means.
 4. If it reads a file the gate did not read before, add the file to `ALWAYS_READ` in
-   `.claude/factory/src/gate/component-inputs.ts`. The file is then an input: it is in the
+   `factory/src/gate/component-inputs.ts`. The file is then an input: it is in the
    snapshot, in the verdict's `inputs` and in `frozen-after`.
 5. If the build must not start when it fails, add its id to the `blockers` in `judge`.
    Nothing else is needed for the summary: any failing check whose id does not start with
    `obligation:` breaks the ground for every theorem.
-6. Describe it here, in the header comment of `.claude/factory/bin/gate.ts` and in
+6. Describe it here, in the header comment of `factory/bin/gate.ts` and in
    `.claude/commands/gate.md`, which tells a person who acts next.
 7. Run `make test`, then `make test-lean AREA=gate`.
 
@@ -732,7 +732,7 @@ refused before is a change to what a green verdict means, and belongs in a revie
   tactic and constant names is a deny-list and can miss a new one. Such code leaves no
   trace in a compiled file, so the auditor cannot see that it ran.
 - **A build that takes long.** The build has no time limit but the gate's own, 60 minutes
-  (`TIMEOUT_MS` in `.claude/factory/src/gate/pins.ts`). In a test round a `macro_rules` loop,
+  (`TIMEOUT_MS` in `factory/src/gate/pins.ts`). In a test round a `macro_rules` loop,
   which the scan refuses, ran for 265 seconds with the scan taken out, and the build ended red
   with `lake build was stopped by SIGTERM`. A slow build turns a verdict red or makes it late;
   it never turns one green.

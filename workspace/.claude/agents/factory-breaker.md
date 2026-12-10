@@ -37,7 +37,7 @@ command with `&&`, works.
 
 1. Copy `components/<name>/Spec.lean` into the folder, afresh on every run, and note what
    `shasum -a 256 Spec.lean` prints. When it imports `Factory`, copy `Factory.lean` and
-   `Factory/` from `.claude/factory/lean/` too, without `.lake/`.
+   `Factory/` from `factory/lean/` too, without `.lake/`.
 2. Write `lean-toolchain` with exactly `leanprover/lean4:v4.36.0`, and this `lakefile.toml`:
 
    ```toml
@@ -128,5 +128,5 @@ You write no report file. Your answer is the record:
 - Report a finding whose file did not build in your last run, or prove less than you report.
 - Write `sorry`, `admit`, an axiom or `native_decide`.
 - Call a goal sound, safe or correct.
-- Record a finding, or run `make freeze`, a gate goal or any other tool under `.claude/factory/bin/`.
+- Record a finding, or run `make freeze`, a gate goal or any other tool under `factory/bin/`.
   The main session records what you found, with the person.

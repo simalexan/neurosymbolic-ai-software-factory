@@ -1,6 +1,6 @@
 # The workspace's goals: `make help` lists them.
 #
-# This file decides nothing. Every goal starts one of the kit's tools under .claude/factory/bin
+# This file decides nothing. Every goal starts one of the kit's tools under factory/bin
 # and passes on what the tool answered; a verdict is the line `VERDICT green` or `VERDICT red`
 # that gate.ts prints, never the fact that make came back.
 #
@@ -10,7 +10,7 @@
 # matched letter for letter by the guard hook. factory-final-gate is not: no agent may run it.
 
 NODE ?= node
-KIT := .claude/factory
+KIT := factory
 BIN := $(KIT)/bin
 # How many areas of Lean-running tests run side by side in test-lean.
 JOBS ?= 4

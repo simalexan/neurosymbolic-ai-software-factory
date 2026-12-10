@@ -3,7 +3,7 @@
 // it is never trusted: Lean checks every row and every trace against the step of Model.lean.
 // `genuine` holds up no answer, because neither question asks about the button. That is left in
 // on purpose: the report lists it as a finding for the person.
-import { canonicalKey, defineModel, leanRecord } from "../../../.claude/factory/src/evidence/model.ts";
+import { canonicalKey, defineModel, leanRecord } from "../../../factory/src/evidence/model.ts";
 
 export type State = { readonly memory: boolean; readonly rings: number; readonly arrived: boolean; readonly pressed: boolean };
 export type Event = "press" | "noise" | "forged";

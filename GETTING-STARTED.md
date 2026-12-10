@@ -271,12 +271,12 @@ tool at its own step.
 
 `bell` is a shape to replace, and the kit's own tests use it:
 
-- `.claude/factory/tests/lean/sample/` holds the sample to what is said about it.
-- `.claude/factory/tests/lean/cheats/` applies each cheat of its regression suite to a
+- `factory/tests/lean/sample/` holds the sample to what is said about it.
+- `factory/tests/lean/cheats/` applies each cheat of its regression suite to a
   copy of the sample.
-- `.claude/factory/tests/lean/rows/` asks, decides and freezes rows of behaviour, and
+- `factory/tests/lean/rows/` asks, decides and freezes rows of behaviour, and
   probes, on copies of the sample.
-- One fast test in `.claude/factory/tests/build/makefile.test.ts` runs a gate goal on it.
+- One fast test in `factory/tests/build/makefile.test.ts` runs a gate goal on it.
   With the folder removed, `make test` failed on that one test and passed the others.
 
 So either keep `components/bell` beside your own components as the fixture of those

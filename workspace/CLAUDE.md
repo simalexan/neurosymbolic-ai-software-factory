@@ -24,6 +24,6 @@ Where things are:
 - `.claude/agents/`: `factory-writer`, `factory-reader`, `factory-breaker`, `factory-gate`.
 - `.claude/skills/`: `factory-flow` (every tool line, the agents' prompts, the person's steps,
   changing a frozen goal, the words), `factory-writing` and `factory-lean` (the writer's know-how).
-- `.claude/factory/`: the tools; `make help` lists the goals, and
-  [.claude/factory/README.md](.claude/factory/README.md) has every file format and tool.
+- `factory/`: the tools; `make help` lists the goals, and
+  [factory/README.md](factory/README.md) has every file format and tool.
 - Changing the kit itself: [CONTRIBUTING.md](CONTRIBUTING.md).

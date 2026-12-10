@@ -1,6 +1,6 @@
 # Changing the kit
 
-This file is for people who change the kit: the tooling under `.claude/factory/`, the agent
+This file is for people who change the kit: the tooling under `factory/`, the agent
 definitions, the commands and the skills. A Claude Code session started here reads
 [CLAUDE.md](CLAUDE.md), which is short and does not include this file. Start Claude Code in
 this folder, not in the repository root: the hooks, the commands and the skills are wired here.
@@ -22,14 +22,14 @@ workspace/
 │   ├── settings.local.json      the two hooks, the scratch directory, permissions
 │   ├── agents/                  factory-writer, factory-reader, factory-breaker, factory-gate
 │   ├── commands/                goals, spec, freeze, prove, understand, connect, report, gate
-│   ├── skills/                  factory-flow, factory-writing, factory-lean: loaded on demand
-│   └── factory/                 the tooling: bin/, src/, tests/, lean/, audit/, templates/
+│   └── skills/                  factory-flow, factory-writing, factory-lean: loaded on demand
+├── factory/                     the tooling: bin/, src/, tests/, lean/, audit/, templates/
 └── components/<name>/           one folder per component, and nothing else in it
 ```
 
 A component's files, who writes each one and which are frozen are listed in
 [../WORKFLOW.md](../WORKFLOW.md), "A component's files". The file formats and every tool
-are in [.claude/factory/README.md](.claude/factory/README.md).
+are in [factory/README.md](factory/README.md).
 
 Build trees, verdict files, the reader's bundle and the breaker's scratch folders live
 outside the repository, under the transient directory: `/tmp/lean-factory`, or
@@ -82,7 +82,7 @@ The tooling is TypeScript that Node 24 runs as it is, with no build step.
 - ES modules, with the `.ts` ending written out in every import. Only syntax that can be
   erased: no `enum`, no parameter properties, no namespaces.
 - No runtime dependency. Tests use `node:test`, one `*.test.ts` file per subject under
-  `.claude/factory/tests/<area>/`. A test that starts Lean goes under `tests/lean/<area>/`.
+  `factory/tests/<area>/`. A test that starts Lean goes under `tests/lean/<area>/`.
   `make test-lean` runs the files of `tests/lean/cheats` in one process (`run-tests.ts
   --one-process`), so that they share one queue of gate runs: a cheat file must leave
   process-wide state (the environment, the working folder) as it found it. It runs two files
@@ -105,7 +105,7 @@ The tooling is TypeScript that Node 24 runs as it is, with no build step.
   last answer may show a verdict or why a row was asked.
 - A refusal or a blocking line of a tool ends by naming who acts next:
   `; next: the writer …`, `; next: the main session …` or `; next: the person …`, built by
-  `withNext` in `.claude/factory/src/readback/direction.ts`. The agents and the commands act on
+  `withNext` in `factory/src/readback/direction.ts`. The agents and the commands act on
   that part, so a new refusal ends the same way, and `tests/readback` and `tests/rows` hold
   every refusal of `read-back.ts`, `freeze.ts` and `rows.ts` to it.
 - `tests/lean/sample` compares the sample's `REPORT.md` byte for byte: run
@@ -124,7 +124,7 @@ false green. So:
 
 - **An agent definition** says the role, the tools, what the prompt gives, what to run and the
   exact answer, and tells the agent to act on the `next:` part of the tools' lines. Its `name`
-  and its `tools:` line are what the guard binds a role to (`.claude/factory/src/guard/`).
+  and its `tools:` line are what the guard binds a role to (`factory/src/guard/`).
 - **A command** is a short list of steps: run a tool, relay its lines word for word, take the
   next step from the tool's `next:` text, and put every decision of the person to the person.
 - **A skill** under `.claude/skills/<name>/SKILL.md` holds know-how that is loaded on demand:

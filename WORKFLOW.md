@@ -22,7 +22,7 @@ path.
 **No command was run as a slash command and no agent as an agent.** What follows is what
 the command files say and what the tools behind them printed when run by hand, on the
 sample `bell` and on copies of it in temporary folders. A fast test area,
-`.claude/factory/tests/docs/`, holds the command and agent files to the tools as built.
+`factory/tests/docs/`, holds the command and agent files to the tools as built.
 Whether a model follows them is not shown.
 
 ## Overview
@@ -117,7 +117,7 @@ nothing else: the gate's `layout` check refuses a file it does not know.
   breaker's scratch folders in `breaker/`. Nothing there is trusted.
 
 The file formats are in
-[workspace/.claude/factory/README.md](workspace/.claude/factory/README.md).
+[workspace/factory/README.md](workspace/factory/README.md).
 
 ## 1. `/goals <component>`
 
@@ -146,7 +146,7 @@ Steps 3 and 4. It ends only when nothing blocks approval and the rows clear ever
 **How it runs.** After every step the main session runs
 
 ```sh
-node .claude/factory/bin/read-back.ts status <component> --readings
+node factory/bin/read-back.ts status <component> --readings
 ```
 
 and does what its first `BLOCKED` line says: `next: the writer …` starts a writer,
@@ -181,7 +181,7 @@ any `CLAUDE.md`. The main session writes the reader's whole answer to
 `<transient>/readings/<component>/answer.txt` and splits it:
 
 ```sh
-node .claude/factory/bin/read-back.ts save <component> --answer <transient>/readings/<component>/answer.txt
+node factory/bin/read-back.ts save <component> --answer <transient>/readings/<component>/answer.txt
 ```
 
 `save` writes one reading per goal and prints, for each goal, the `record` line to run. It
@@ -202,7 +202,7 @@ nothing. A goal clears through rows of behaviour, which you answer and Lean deci
 read-back is clear, the main session runs
 
 ```sh
-node .claude/factory/bin/rows.ts generate <component>
+node factory/bin/rows.ts generate <component>
 ```
 
 which compiles `Spec` and `Check` in a scratch tree, has compiled Lean list every history up to 4
@@ -212,7 +212,7 @@ histories. It writes no verdict and no reason anywhere, and numbers the rows in 
 not follow why they were picked. Then
 
 ```sh
-node .claude/factory/bin/rows.ts ask <component>
+node factory/bin/rows.ts ask <component>
 ```
 
 prints one question per row, such as
@@ -221,10 +221,10 @@ session asks you each one, its words only. Your answer is recorded under your na
 asks you to confirm:
 
 ```sh
-node .claude/factory/bin/rows.ts answer <component> --row <k> --says <allowed|forbidden> --by <name>
+node factory/bin/rows.ts answer <component> --row <k> --says <allowed|forbidden> --by <name>
 ```
 
-Once every row is answered, `node .claude/factory/bin/rows.ts check <component>` has Lean decide
+Once every row is answered, `node factory/bin/rows.ts check <component>` has Lean decide
 each row in a scratch tree (forbidden by goal N, a theorem; or allowed up to the bound, with an
 implementation Lean checked) and the tool compares. A row on which you and Lean disagree blocks,
 with Lean's verdict and how Lean came to it, until you pick `keep-lean` (the row counts as Lean
@@ -235,7 +235,7 @@ and no disagreement is left without your choice. The last line is `ROWS clear: �
 `ROWS blocked (<n>)`. A goal that does not fit the row form (it looks at more than the answers,
 compares two histories, speaks of what must happen eventually, or ranges over unbounded data)
 has no check in `Check.lean`, and you approve it without rows:
-`node .claude/factory/bin/rows.ts resolve <component> --goal <N> --choice without-rows --by <name>`.
+`node factory/bin/rows.ts resolve <component> --goal <N> --choice without-rows --by <name>`.
 The record, the gate and the report say so.
 
 **What it asks.** For each goal whose reading is not `same`, which of the two stands:
@@ -310,7 +310,7 @@ component has sub-goals), the implementation with one proof per goal, the wrong 
 Before it proves anything, the writer runs the probe on its implementation:
 
 ```sh
-node .claude/factory/bin/probe.ts <component>
+node factory/bin/probe.ts <component>
 ```
 
 Compiled Lean tests each goal that has a check, over every history up to six calls, on the
@@ -362,7 +362,7 @@ assumption that holds up nothing.
 `tools/model.ts`. To look at one answer:
 
 ```sh
-node .claude/factory/bin/ask.ts <component> --question <id>
+node factory/bin/ask.ts <component> --question <id>
 ```
 
 It prints `Answer: no, in the model.` or `Answer: yes, in the model.`, the evidence and
@@ -410,7 +410,7 @@ service a contract test may run, and whether an assumption nobody can test stays
 **What it writes.** For the first way, a `factory-writer` writes `connect/table.json`, and
 
 ```sh
-node .claude/factory/bin/connect.ts table <component>
+node factory/bin/connect.ts table <component>
 ```
 
 generates `Table.lean` from it. The proof gate then compiles `Table.lean` with the proofs,
@@ -419,7 +419,7 @@ assumption the writer writes one file `connect/contracts/<name>.test.ts` whose f
 names its assumption, and
 
 ```sh
-node .claude/factory/bin/connect.ts contracts <component>
+node factory/bin/connect.ts contracts <component>
 ```
 
 lists each assumption with its test and ends in `CONTRACTS pass (…)` or
@@ -434,13 +434,13 @@ state and call (γ), and up to which depth every history is replayed. The harnes
 production's code, so you run it, or confirm it when the guard asks:
 
 ```sh
-node .claude/factory/bin/observe.ts <component>
+node factory/bin/observe.ts <component>
 ```
 
 It writes `connect/observed.json`, or refuses with a finding: the abstraction hides state that
 production's step reads, or the step is not deterministic. Its first line names the commit it
 recorded, or ends `with no commit recorded (no repository around the adapter, or no commit yet)`.
-A writer then runs `node .claude/factory/bin/connect.ts observed <component>`, which generates
+A writer then runs `node factory/bin/connect.ts observed <component>`, which generates
 `Observed.lean`, and proves each goal of `Observed.handler` in `ObservedProofs.lean`. You
 approve α by its hash: `connect/alpha.sha256` holds the adapter's SHA-256 and path, and
 `factory.json` freezes it, so the approval is a freeze and a changed adapter is a thaw. A gate
@@ -494,7 +494,7 @@ what was tested and not proven and what was not checked. It never reads a verdic
 says which goals are unproven. Then
 
 ```sh
-node .claude/factory/bin/check-claims.ts components/<component>/REPORT.md
+node factory/bin/check-claims.ts components/<component>/REPORT.md
 ```
 
 checks the words of the report.
@@ -566,7 +566,7 @@ temporary folder:
 1. **Thaw.** You confirm it, as for the freeze:
 
    ```sh
-   node .claude/factory/bin/freeze.ts <component> --thaw --approved-by "<name>"
+   node factory/bin/freeze.ts <component> --thaw --approved-by "<name>"
    ```
 
    It prints `THAWED <component> by <name>: removed frozen.sha256 and approval.json. The goals are open again.`
