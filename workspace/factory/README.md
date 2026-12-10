@@ -578,7 +578,7 @@ key written twice is refused. The sample's:
 {
 "observed": 1,
 "component": "bell",
-"production": {"alpha":"06be30a9376e1e2c6bd0b926d29f63baf54a241d6c20bd34d6e9866c113cde58","commit":null,"harness":"<sha256>"},
+"production": {"alpha":"826a12ab7c2c2a604932fcbc1610147b9de89e2d7381c4d39c84a124738b919a","commit":null,"harness":"<sha256>"},
 "calls": [{"concretizations":2,"name":"press"},{"concretizations":1,"name":"noise"}],
 "views": [{"name":"rung","type":"bool"}],
 "states": [

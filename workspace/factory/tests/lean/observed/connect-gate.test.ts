@@ -146,7 +146,7 @@ const cases: readonly Case[] = [
       const lines = await observeAgain(place);
       assert.match(lines[0] ?? "", /^ok observe 2 abstract states/, lines.join("\n"));
     },
-    judge: (run) => red(run, "observed", /^the harness ran an abstraction with SHA-256 [0-9a-f]{64}, and connect\/alpha\.sha256 approves 06be30a9[0-9a-f]{56}: a changed abstraction goes back to the person$/),
+    judge: (run) => red(run, "observed", /^the harness ran an abstraction with SHA-256 [0-9a-f]{64}, and connect\/alpha\.sha256 approves 826a12ab[0-9a-f]{56}: a changed abstraction goes back to the person$/),
   },
   {
     id: "handler-in-proof-file",
