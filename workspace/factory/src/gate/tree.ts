@@ -5,7 +5,8 @@
 //   <root>/ws/factory/audit/         the auditor's sources, from memory, written once the component is compiled
 //   <root>/ws/components/<name>/             the Lean modules this gate compiles, and the lakefile the gate generates
 //   <root>/snapshot/<name>/                  every component file the gate read, for the text checks
-//   <root>/helper/                           the gate's exporter, from memory, written just before it runs (paranoid level)
+//   <root>/helper/                           the gate's exporter, from memory, written just before it runs, and on x86-64 Linux the
+//                                            copy of Doppio that runs (paranoid level); each is written once per tree
 //   <root>/home/  <root>/lake-cache/         empty; HOME and LAKE_CACHE_DIR of every child process
 //   <root>/request.json  <root>/inputs.sha256  <root>/export.ndjson
 //

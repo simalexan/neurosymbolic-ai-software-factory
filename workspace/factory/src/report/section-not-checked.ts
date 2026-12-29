@@ -2,6 +2,7 @@
 // something a reader might take as covered and says that it is not.
 import { TABLE_JSON } from "../connect/table-format.ts";
 import { TABLE_LEAN } from "../connect/table-lean.ts";
+import { DOPPIO_DID_NOT_RUN } from "../gate/doppio.ts";
 import type { GateName } from "../types.ts";
 import { shownLevel, type GateState } from "./gate-state.ts";
 import { code, plural } from "./markdown.ts";
@@ -21,8 +22,10 @@ function productionCode(report: ReportFacts): string {
 }
 
 function kernels(name: GateName, gate: GateState): string[] {
-  if (!("verdict" in gate) || shownLevel(gate.verdict).level === "paranoid") return [];
-  return [`The independent kernels, for the ${name} gate: its verdict is of the standard level. Run the gate with PARANOID=1 to add them.`];
+  if (!("verdict" in gate)) return [];
+  if (shownLevel(gate.verdict).level !== "paranoid") return [`The independent kernels, for the ${name} gate: its verdict is of the standard level. Run the gate with PARANOID=1 to add them.`];
+  const skipped = gate.verdict.checks.some((check) => check.id === "kernel-independent" && check.detail.includes(DOPPIO_DID_NOT_RUN));
+  return skipped ? [`Doppio, for the ${name} gate: it did not run, because it needs x86-64 Linux.`] : [];
 }
 
 function withoutVerdict(name: GateName, gate: GateState, applies: boolean): string[] {

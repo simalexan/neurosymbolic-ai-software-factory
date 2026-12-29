@@ -44,7 +44,7 @@ Run them in this folder.
 | `make init` | | installs the two development dependencies |
 | `make typecheck` | | type-checks the tooling and every component's TypeScript |
 | `make test` | | the fast tests of the tooling, everything outside `tests/lean` |
-| `make test-lean` | `AREA=<area>`, `JOBS=<n>` | the tests that run Lean; four areas side by side unless `JOBS` says otherwise, the slowest (`gate`, `cheats`, `audit`, `rows`) started first |
+| `make test-lean` | `AREA=<area>`, `JOBS=<n>`, `SHARD=<i>/<n>` | the tests that run Lean; four areas side by side unless `JOBS` says otherwise, the slowest (`gate`, `cheats`, `audit`, `rows`) started first. `SHARD`, with `AREA`, runs one part of that area's files; it is for CI, which runs the cheat suite in six parts |
 | `make claims` | | checks documents, commands, agents, skills and reports for the two phrases the factory never uses |
 | `make new` | `COMPONENT` | creates `components/<name>/` with an empty `goals.md` and `world.md` |
 | `make check-spec` | `COMPONENT` | `factory.json`, the comment grammar of `Spec.lean`, and the sentences word for word. Runs no Lean |
@@ -85,9 +85,10 @@ The tooling is TypeScript that Node 24 runs as it is, with no build step.
   `factory/tests/<area>/`. A test that starts Lean goes under `tests/lean/<area>/`.
   `make test-lean` runs the files of `tests/lean/cheats` in one process (`run-tests.ts
   --one-process`), so that they share one queue of gate runs: a cheat file must leave
-  process-wide state (the environment, the working folder) as it found it. It runs two files
-  of `tests/lean/gate` side by side (`--files-at-once 2`): a file there keeps to folders of
-  its own.
+  process-wide state (the environment, the working folder) as it found it. It must not rely
+  on another file of the suite either, because CI runs the files in different jobs.
+  `make test-lean` runs two files of `tests/lean/gate` side by side (`--files-at-once 2`): a
+  file there keeps to folders of its own.
 - A tool is one file in `bin/` that calls code in `src/`. It runs its main part under
   `if (import.meta.main)`, sets `process.exitCode` and never calls `process.exit()`.
 - Same input, same output, byte for byte: no clock time, no duration, no absolute path and
@@ -98,6 +99,8 @@ The tooling is TypeScript that Node 24 runs as it is, with no build step.
   `make kit-freeze` and read the diff of `kit.sha256`. Until then every gate is red at
   `kit`, and the rows tool and the probe refuse to build. `lean/Factory/Statements.lean` is the
   part a reader has to believe: `tests/lean/certlib/sources.test.ts` holds it to its ten names.
+- A new version of Doppio is a new file in `factory/vendor/doppio/` and a new hash in
+  `factory/src/gate/pins.ts` in the same change, after its theorem was read at that commit.
 - The behaviour rows are `src/rows/` and `bin/rows.ts`; the probe `bin/probe.ts`. Their fast
   tests are `tests/rows/` (the record, the picks, the clearing rule, blindness, every line), the
   ones that run Lean `tests/lean/rows/`, and the cheats of the class `rows` in

@@ -509,9 +509,10 @@ tooling tests, and the gates at the paranoid level for every frozen component, w
 observed re-run where there is an observed step. Its closing line starts with
 `FINAL GATE green:` or `FINAL GATE red:` and names each part that failed and each component
 that is not frozen. `.github/workflows/gates.yml` at the repository root splits it into jobs
-that run at the same time: the fast checks, one job per area of Lean-running tests, and
-`make factory-component-gates`. That layout has not run yet; the old layout of one job ran
-once ([CONTAINER.md](CONTAINER.md#ci)).
+that run at the same time: the fast checks, one job per area of Lean-running tests with the
+cheat suite in six, and `make factory-component-gates`. One job per area passed on `354240c`,
+and a later green run took 16 minutes; with the cheat suite in six, 5 minutes on `18f7fad`
+([CONTAINER.md](CONTAINER.md#ci)).
 
 No agent runs the final gate. On one Mac it took 8 minutes 16 seconds, 9 minutes 44 seconds
 and 10 minutes 13 seconds ([TRUST.md](TRUST.md#never-run)), and an agent's Bash command stops

@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { parseTable } from "../../src/connect/table-format.ts";
 import { renderTableLean } from "../../src/connect/table-lean.ts";
+import { DOPPIO_DID_NOT_RUN } from "../../src/gate/doppio.ts";
 import { renderReport } from "../../src/report/render-report.ts";
 import { ATOMIC, evidenceVerdict, failing, GENUINE, GOAL_1, GOAL_2, GREEN_ANSWERS, inputOf, INPUTS, MODEL, passingChecks, proofVerdict, section, SECTIONS, WIRE, WRONG, type Scenario } from "./helpers.ts";
 
@@ -248,6 +249,19 @@ test("the paranoid level is shown only when the verdict holds a kernel-independe
   const claimed = reportOf({ proof: proofVerdict({ level: "paranoid" }) }).text;
   assert.match(claimed, /Level: standard \(the file says paranoid, but it holds no passing `kernel-independent` check that ran; the independent kernels did not run\)\./);
   assert.equal(claimed.includes("- The independent kernels, for the proof gate: its verdict is of the standard level."), true);
+});
+
+test("a paranoid verdict made where Doppio cannot run says so under what was not checked, for the proof and the evidence gate", () => {
+  const withDetail = (gate: "proof" | "evidence", detail: string) => passingChecks(gate).map((check) => (check.id === "kernel-independent" ? { ...check, detail } : check));
+  const skipped = `lean4lean and nanoda accepted the export; ${DOPPIO_DID_NOT_RUN}`;
+  const notChecked = (scenario: Scenario): string[] => section(reportOf(scenario).text, "## What was not checked").filter((line) => line.startsWith("- Doppio"));
+
+  assert.deepEqual(notChecked({ proof: proofVerdict({ level: "paranoid", checks: withDetail("proof", skipped) }) }), ["- Doppio, for the proof gate: it did not run, because it needs x86-64 Linux."]);
+  assert.deepEqual(notChecked({ model: MODEL, evidence: evidenceVerdict({ level: "paranoid", checks: withDetail("evidence", skipped) }) }), ["- Doppio, for the evidence gate: it did not run, because it needs x86-64 Linux."]);
+
+  // The planted wrong inputs: a paranoid verdict without those words, and a standard verdict that holds them.
+  assert.deepEqual(notChecked({ proof: proofVerdict({ level: "paranoid", checks: withDetail("proof", "lean4lean and nanoda accepted the export") }) }), []);
+  assert.deepEqual(notChecked({ proof: proofVerdict({ checks: withDetail("proof", skipped) }) }), []);
 });
 
 test("a tie to production is reported as what it is, with what it leaves unchecked", () => {

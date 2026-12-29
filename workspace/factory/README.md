@@ -32,6 +32,7 @@ Three kinds of path appear below. A path that starts with `bin/`, `src/`, `tests
 | `lean/` | the Lake package `factory`, library `Factory`: the certificate library and the rows' definitions and lemmas ([README](lean/README.md)) |
 | `audit/` | the Lake package `auditor`: the stand-alone auditor ([README](audit/README.md)) |
 | `templates/component/` | one complete placeholder component for a writer to read ([README](templates/component/README.md)) |
+| `vendor/doppio/` | the checker Doppio as its authors published it, with its licences ([README](vendor/doppio/README.md)) |
 | `kit.sha256` | the record of the kit's own Lean files |
 
 The kit has no runtime dependency. The two development dependencies of the workspace,
@@ -745,7 +746,7 @@ which reads the component from `<dir>/<component>`.
 | `trust-list.ts` | `trust-list.ts <component> [--components-dir <dir>]` | the list was printed | `Spec.lean` is missing or off its grammar | usage; no such component |
 | `report.ts` | `report.ts <component> --proof <verdict.json> [--evidence <verdict.json>] [--connect <verdict.json>] [--rerun <file>] [--stdout] [--components-dir <dir>]` | the report was made and is clean | the report was made and says that something is red, missing, unusable or stale | usage; no such component; the report could not be written |
 | `check-claims.ts` | `check-claims.ts <file>...` | `CLAIMS pass` | `CLAIMS fail` | usage; a file that cannot be read |
-| `run-tests.ts` | `run-tests.ts <root> <dir>... [--skip <dir>]...` | `TESTS PASS`: at least one test passed and none failed | `TESTS FAIL`, also when no test ran or every test was skipped | usage |
+| `run-tests.ts` | `run-tests.ts <root> <dir>... [--skip <dir>]... [--one-process \| --files-at-once <n>] [--shard <i>/<n>]` | `TESTS PASS`: at least one test passed and none failed | `TESTS FAIL`, also when no test ran or every test was skipped, and so also for a part (`--shard`) with no file in it | usage |
 | `guard.ts` | `guard.ts [--workspace <dir>]`, the hook input on stdin | answered, or nothing to say | the guard failed | the input is not a hook input: the call is refused |
 | `debug-guard.ts` | `debug-guard.ts [--agent <role>] [--mode <permission mode>] [--cwd <dir>] [--workspace <dir>] --tool <Tool> <path or command>` | the trace was printed | | usage |
 | `scan-edited-file.ts` | `scan-edited-file.ts [--workspace <dir>]`, the hook input on stdin | the input was read; a block is one JSON object | the input is not JSON | usage |
@@ -839,7 +840,7 @@ What each tool writes:
 | `init` | `npm install` |
 | `typecheck` | the TypeScript compiler, then `TYPECHECK pass` |
 | `test` | `run-tests.ts` over every test outside `tests/lean` |
-| `test-lean` | `run-tests.ts` over each folder under `tests/lean`, `JOBS` at a time (default 4). `AREA=<area>` runs one. The last line is `TEST-LEAN pass: …` or `TEST-LEAN fail: <areas>` |
+| `test-lean` | `run-tests.ts` over each folder under `tests/lean`, `JOBS` at a time (default 4). `AREA=<area>` runs one, and `SHARD=<i>/<n>` together with it runs one part of that area's files. The last line is `TEST-LEAN pass: …` or `TEST-LEAN fail: <areas>`; a pass of one part says `shard <i>/<n> only` there |
 | `claims` | `check-claims.ts` over the documents, commands, agents and reports that exist |
 | `new COMPONENT=<name>` | `new-component.ts` |
 | `build COMPONENT=<name>` | `build.ts` |
@@ -941,6 +942,18 @@ Not planted for this document, and so quoted from the source and its tests only:
 - `kernel-independent`: `rejected by: <kernels>`, and
   `lake check exited 0 without an "accepts" line from: <kernels>`
   (`src/gate/kernel-independent.ts`).
+- `kernel-independent`, Doppio's answer, asked at the paranoid level on x86-64 Linux
+  (`src/gate/doppio.ts`). Each line is followed by `; before it, ` and what the other
+  kernels answered:
+  - `Doppio rejected the export (exit 1)`
+  - `Doppio declined the export (exit 2: it uses something Doppio does not support), which is no rejection and no yes`
+  - `Doppio made no claim (exit 3: it ran out of room), which is no rejection and no yes`
+  - `Doppio gave no verdict (exit 125): <its own reason>`
+  - `Doppio exited <n> without the line "verdict <n>"`
+  - `Doppio exited <n>, which is none of its answers`
+  - `Doppio <how it stopped>`, for a time limit, a signal or a program that did not start
+  - `Doppio was not started: <why>`, when the kit's file cannot be read, does not hash to
+    the pinned SHA-256, or its copy cannot be written
 - `frozen-after`: `<file> changed while the gate ran`, and
   `<path> appeared in the component folder while the gate ran` (`src/gate/inputs.ts`,
   `src/gate/component-inputs.ts`).

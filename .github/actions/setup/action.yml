@@ -1,7 +1,8 @@
 # What every job of gates.yml needs before it runs a goal: Node 24, the Lean build the workspace
 # pins, checked against the pins, the workspace's dependencies, and on request bubblewrap, which
 # the paranoid level starts every independent kernel in. The versions it checks come from the
-# workflow's env (LEAN_TOOLCHAIN, LEAN_VERSION, LEAN_COMMIT, LAKE_VERSION_LINE).
+# workflow's env (LEAN_TOOLCHAIN, LEAN_VERSION, LEAN_COMMIT, LAKE_VERSION_LINE). It first stops
+# on a runner that is not x86-64 Linux, where Doppio would not run.
 name: setup
 description: Node 24, the pinned Lean toolchain, bubblewrap on request, and the workspace's dependencies
 inputs:
@@ -12,6 +13,13 @@ inputs:
 runs:
   using: composite
   steps:
+    # On any other machine the gate says that Doppio did not run and stays green, so without this
+    # step a new kind of runner would drop Doppio from CI with no red job.
+    - name: The runner is x86-64 Linux, which Doppio needs
+      shell: bash
+      run: |
+        if [ "$(uname -s) $(uname -m)" != "Linux x86_64" ]; then echo "this runner is $(uname -s) $(uname -m): Doppio would not run, and CI is the only place it runs" >&2; exit 1; fi
+
     - name: Node 24
       uses: actions/setup-node@v7
       with:

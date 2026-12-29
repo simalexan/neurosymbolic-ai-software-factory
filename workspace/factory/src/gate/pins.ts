@@ -23,10 +23,18 @@ export const KIT_STATEMENTS_MODULE = "Factory.Statements";
 
 /**
  * The kernels `lake check --from-export --paranoid` reports on, by the names it prints, sorted.
- * The first two are Lean's own kernel; the other four are independent implementations.
+ * The first two are Lean's own kernel; the other four are not. con-ron is con-leche written in
+ * Rust, so those four hold three sets of rules.
  * The gate requires an "accepts" line from each: a kernel that was silently left out is a failure.
  */
 export const PARANOID_KERNELS: readonly string[] = ["Lean default", "Lean paranoid", "con-leche", "con-ron", "lean4lean", "nanoda"];
+
+/**
+ * Doppio's program in the kit folder, and the hash of its exact bytes. Its authors' Lean theorem
+ * names this one file, so with another hash the theorem says nothing about what ran.
+ */
+export const DOPPIO_FILE = "vendor/doppio/doppio";
+export const DOPPIO_SHA256 = "ad803a392c206e5ace44983dac0fac5e2b6b59371b280e47b41e69c58fa17bfa";
 
 const MINUTE = 60_000;
 
@@ -39,6 +47,9 @@ export const TIMEOUT_MS = {
   kernel: 60 * MINUTE,
   exportRun: 60 * MINUTE,
   independentKernels: 120 * MINUTE,
+  // Its authors say some small correct files get no answer in any time one can wait. Three gates
+  // at this limit still fit in the 45 minute CI job.
+  doppio: 10 * MINUTE,
 } as const;
 
 /** One input file larger than this is refused instead of read into memory. */

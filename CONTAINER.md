@@ -12,7 +12,7 @@ macOS, is enough.
 > not running on the machine where these files were written, and the CI workflow cannot be
 > run from there either. What was checked without them, and what was not, is listed at the
 > end, under [What was checked, and what was not](#what-was-checked-and-what-was-not).
-> Treat the first `make init` and the first run of CI's present layout as the test.
+> Treat the first `make init` as the test.
 
 ## Quick start
 
@@ -129,11 +129,14 @@ under that name.
 | Variable | Default | What it changes |
 | :-- | :-- | :-- |
 | `DOCKER_IMAGE_NAME` | `simalexan/lean-gated-software-factory` | the image's name |
-| `DOCKER_PLATFORM` | `linux/amd64` or `linux/arm64`, from `uname -m` on the host | the platform to build and run |
+| `DOCKER_PLATFORM` | `linux/amd64` or `linux/arm64`, from `uname -m` on the host | the platform to build and run. `linux/amd64` on an arm64 Mac makes the paranoid level and one fast test (`tests/gate/doppio.test.ts`) red: the gate sees x86-64 Linux and requires Doppio, but Doppio's original program did not start under Docker's Rosetta when it was tried. It needs a real x86-64 processor |
 | `DOCKER_IMAGE_DIR` | `vm` | the build context that holds the `Dockerfile` |
 | `BUILDER_UID` | your user id (`id -u`); 1000 when that is 0 | the user id of `builder` in the image |
 | `DOCKER_SANDBOX_OPTS` | three `--security-opt` options, see [The sandbox inside the container](#the-sandbox-inside-the-container) | what the container may do that Docker forbids by default |
 | `DOCKER_TTY` | `-t` | the terminal of the goals that run `make` in the container |
+
+On an arm64 Mac the default image is arm64 Linux. There the `kernel-independent` line of the
+paranoid level says that Doppio did not run.
 
 The Dockerfile takes one more build argument that the makefile does not pass:
 `NODE_IMAGE`, default `node:24-trixie-slim`. To pin the base, build with
@@ -254,12 +257,14 @@ Then run `make docker-image`. An image with the old toolchain turns the gate red
 `.github/workflows/gates.yml` runs on every push and every pull request. It does not use
 this image: each runner gets Node 24, elan, the pinned toolchain and, where the paranoid level
 runs, bubblewrap directly. It splits the final gate into jobs that run at the same time.
-Together they are the final gate, and nothing runs twice:
+Together they are the final gate, and no test runs twice; each cheat job first runs the sample's
+proof gate once, as the sign that a gate can be green on that runner:
 
 - `fast`: the claims check, the type check and the fast tests.
-- One job per area of Lean-running tests, `make test-lean AREA=<area>`, every area at once.
-  The list of areas is read from the folders under `workspace/factory/tests/lean`, so a
-  new area gets its job without an edit to the workflow.
+- One job per area of Lean-running tests, `make test-lean AREA=<area>`, every area at once,
+  the cheat suite, the longest, in six jobs, each with a part of its test files. The list of
+  areas is read from the folders under `workspace/factory/tests/lean`, so a new area gets its
+  job without an edit to the workflow.
 - `gates`: `make factory-component-gates`, the gates at the paranoid level for every frozen
   component, with the observed re-run where there is an observed step.
 
@@ -271,7 +276,10 @@ rests on.
 **What has run.** The old layout was one job that ran `make -C workspace init`, `claims`,
 `test`, `test-lean` and `factory-final-gate`, one after another. It ran on GitHub's Ubuntu
 runner on commit 7e3ab56. The fast tests and the Lean-running tests passed; the Lean-running
-tests took 52 minutes in that one job. The layout of jobs above has not run.
+tests took 52 minutes in that one job. One job per area passed on commit 354240c, and a
+later green run took 16 minutes. The present layout, with the cheat suite in six jobs, passed
+on commit 18f7fad: all 21 jobs, in 5 minutes. In its `gates` job Doppio accepted the exports of
+the proof, evidence and connect gates.
 
 A red run stops a merge only when the repository's branch protection requires each of these
 jobs as a check. That is a setting of the repository on GitHub; no file here can make it.
@@ -291,6 +299,8 @@ shell; that install is gone when the container exits.
 and read `bwrap`'s own message. A message that it may not create a new namespace points
 at the system-call filter. `Can't mount proc` points at the masks over `/proc`.
 `setting up uid map: Permission denied` points at the host; see the next entry.
+A second cause: the line speaks of Doppio and the image is amd64 on an arm64 Mac. That is
+no finding about the proof. Use the default platform, and read Doppio's answer in CI.
 
 **`bwrap: setting up uid map: Permission denied` on an Ubuntu host.** Ubuntu 24.04 and
 later let a process make a user namespace only when an AppArmor profile allows it, and
@@ -353,16 +363,18 @@ Not checked:
   `shell`, `claude`, `root` or `check-sandbox`.
 - `bwrap` was never started in a container. That the three options of
   `DOCKER_SANDBOX_OPTS` are enough rests on reading. On GitHub's runner it was started by the
-  gates at the paranoid level and by the Lean-running tests, which passed in both CI runs
+  gates at the paranoid level and by the Lean-running tests, which passed in the CI runs named there
   ([CI](#ci)).
-- The workflow's layout of jobs ran once, on 354240c: all 16 jobs passed. Its old layout of
-  one job ran once, on 7e3ab56, and passed, `make factory-final-gate` included.
-- On Linux the kit has run only in those two CI runs: the fast tests, the Lean-running tests,
-  `make factory-final-gate` (7e3ab56) and `make factory-component-gates` (354240c), all
+- The workflow's layout of one job per area passed on 354240c, all 16 jobs, and in a later
+  run. With the cheat suite in six jobs, all 21 jobs passed on 18f7fad. The old layout of one job ran
+  once, on 7e3ab56, and passed, `make factory-final-gate` included.
+- On Linux the kit has run only in CI: the fast tests, the Lean-running tests,
+  `make factory-final-gate` (7e3ab56) and `make factory-component-gates` (354240c, 18f7fad), all
   passing. No gate goal was run there by hand.
 - `make claude` was not run, and at the time of writing `workspace/package.json` does not
   list Claude Code.
 - The size of the image and the time of a build were not measured. CI's old layout took
   1 hour 50 minutes: the Lean-running tests 52 minutes, then the final gate, which ran them
-  again, 56 minutes. The layout of jobs took 42 minutes, set by the cheat suite's job; every
-  other job ended within 7 minutes.
+  again, 56 minutes. One job per area took 42 minutes on 354240c, set by the cheat suite's
+  job, every other job ending within 7 minutes, and 16 minutes in a later run. With the cheat
+  suite in six jobs the run took 5 minutes on 18f7fad; the longest job was the area `gate`.

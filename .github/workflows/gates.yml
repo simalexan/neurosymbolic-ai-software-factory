@@ -6,20 +6,26 @@
 #
 # The jobs:
 # - fast: the claims check, the type check and the fast tests.
-# - lean (one job per area): `make test-lean AREA=<area>`, for every folder under
-#   workspace/factory/tests/lean, all areas at once. The list is read from those folders
-#   in the job `areas`, as the makefile reads it, so a new area gets its job without an edit here.
+# - lean (one job per area, six for the cheat suite): `make test-lean AREA=<area>`, for every
+#   folder under workspace/factory/tests/lean, all jobs at once. The list is read from those
+#   folders in the job `areas`, as the makefile reads it, so a new area gets its job without an
+#   edit here. The cheat suite is split by file into six jobs (`SHARD=<i>/6`), because as one
+#   job it alone set the length of the run: 955 s against 225 s for the next longest. All six
+#   have to be green: the suite's full controls (controls.test.ts) run in only one of them.
 # - gates: `make factory-component-gates`, the paranoid gates of every frozen component with the
 #   observed re-run where there is an observed step.
-# Nothing runs twice. Locally, `make factory-final-gate` still runs all of it in one goal.
+# No test runs twice. The sample's proof gate runs once more in each cheat job, as the sign that a
+# gate can be green on that runner. Locally, `make factory-final-gate` still runs all of it in one goal.
 #
 # What has run. The first layout was one job that ran the fast tests, then the Lean-running
 # tests, then the final gate, which ran both again. On commit 5e3df64 three fast tests failed on
 # Linux (fixed in 85b0cea). On 7e3ab56 every step up to the final gate passed: the Lean toolchain,
 # the pin check, the sandbox probe, the claims check, the fast tests, and the Lean-running tests,
 # which took 52 minutes in one job on GitHub's runner, and the final gate after them passed.
-# The layout below first ran on 354240c: all 16 jobs passed in 42 minutes, set by the cheat
-# suite's job; every other job ended within 7 minutes.
+# The layout of one job per area first ran on 354240c: all 16 jobs passed in 42 minutes, set by
+# the cheat suite's job; every other job ended within 7 minutes. A later green run took 16
+# minutes. The layout below, with the cheat suite in six parts, first ran on 18f7fad: all 21 jobs
+# passed in 5 minutes, and Doppio accepted the sample's three exports.
 #
 # The image vm/Dockerfile is not used here: the runner gets the same tools directly
 # (.github/actions/setup).
@@ -77,8 +83,12 @@ jobs:
 
       - name: One area per folder under tests/lean
         id: list
+        env:
+          # The number of parts of the cheat suite stands here only, so that a part cannot be
+          # listed without its siblings.
+          CHEAT_SHARDS: 6
         run: |
-          list="$(find workspace/factory/tests/lean -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | sort | jq -R . | jq -sc .)"
+          list="$(find workspace/factory/tests/lean -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | sort | jq -R . | jq -sc --argjson n "$CHEAT_SHARDS" 'map(. as $area | if $area == "cheats" then range(1; $n + 1) | {area: $area, shard: "\(.)/\($n)"} else {area: $area, shard: ""} end)')"
           echo "$list"
           test "$list" != "[]"
           echo "list=$list" >> "$GITHUB_OUTPUT"
@@ -109,15 +119,15 @@ jobs:
         run: make -C workspace test
 
   lean:
-    name: "Lean tests: ${{ matrix.area }}"
+    name: "Lean tests: ${{ matrix.area }}${{ matrix.shard && ' ' }}${{ matrix.shard }}"
     needs: areas
     runs-on: ubuntu-latest
     timeout-minutes: 90
     strategy:
-      # Every area reports, also when another one fails.
+      # Every job reports, also when another one fails.
       fail-fast: false
       matrix:
-        area: ${{ fromJSON(needs.areas.outputs.list) }}
+        include: ${{ fromJSON(needs.areas.outputs.list) }}
     steps:
       - name: Check out
         uses: actions/checkout@v7
@@ -130,10 +140,17 @@ jobs:
         with:
           bubblewrap: 'true'
 
-      - name: The Lean-running tests of one area
+      # Every cheat asserts red, so a runner on which the gate can never be green would pass a
+      # part for the wrong reason. The suite's own controls (controls.test.ts) run in one part only.
+      - name: The untouched sample is green on this runner
+        if: matrix.area == 'cheats'
+        run: make -C workspace factory-proof-gate COMPONENT=bell
+
+      - name: The Lean-running tests of one area, or of one part of it
         env:
           AREA: ${{ matrix.area }}
-        run: make -C workspace test-lean AREA="$AREA"
+          SHARD: ${{ matrix.shard }}
+        run: make -C workspace test-lean AREA="$AREA" SHARD="$SHARD"
 
   gates:
     name: the gates of every frozen component, paranoid

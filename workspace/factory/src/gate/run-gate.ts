@@ -17,7 +17,7 @@
 //
 // Under which assumptions: the toolchain under ELAN_HOME is the real one; the kit's own files are
 // the ones kit.sha256 records, and that record and this program were not tampered with; Lean's
-// kernel is sound (the paranoid level asks four other kernels too).
+// kernel is sound (the paranoid level asks four other kernels, and Doppio on x86-64 Linux).
 //
 // What it leaves out: whether the goals say enough, whether the model matches the world, the
 // production code (the connect gate runs none: whether connect/observed.json is what production
@@ -38,12 +38,14 @@ import { requestFor, type AuditRequest } from "./audit-request.ts";
 import { kitLibraryModules, runBuild, writeBuildTree, type BuildResult } from "./build.ts";
 import { listingChanges, readComponent } from "./component-inputs.ts";
 import { count, firstOf, notRun, scrubber } from "./detail.ts";
+import { askDoppio, withDoppio } from "./doppio.ts";
 import { elanHome } from "./hermetic.ts";
 import { changedInputs, inputLines, inputsDigest, readInput, textOf, type InputFile } from "./inputs.ts";
-import { runIndependentKernels, SKIPPED_AT_STANDARD } from "./kernel-independent.ts";
+import { EXPORT_FILE, runIndependentKernels, SKIPPED_AT_STANDARD } from "./kernel-independent.ts";
 import { runKernel } from "./kernel.ts";
 import { checkKit, listKitFiles, readKit } from "./kit-files.ts";
 import { connectOutcome, evidenceOutcome, obligationPassed, proofOutcome } from "./outcome.ts";
+import { DOPPIO_FILE, DOPPIO_SHA256 } from "./pins.ts";
 import { approvalCheck, expectedDocStrings, frozenCheck, layoutCheck, manifestCheck, observedCheck, scanCheck, sentencesCheck, snapshotFiles, tableCheck } from "./text-checks.ts";
 import { checkToolchain } from "./toolchain.ts";
 import { createTree, hermeticOf, removeTree, writeInto, type Tree } from "./tree.ts";
@@ -188,7 +190,9 @@ function judge(request: GateRequest, paths: GatePaths, tree: Tree): Verdict {
   else if (built === null) checks.push({ id: "kernel-independent", ok: false, detail: notRun(["build"]) });
   else {
     const audited = (auditRequest?.obligations ?? []).filter((obligation) => obligationPassed(checks, obligation.id)).map((obligation) => obligation.theorem);
-    checks.push(runIndependentKernels(tree, hermetic, built.sysroot, kit, modules, audited, scrub, process.platform));
+    const six = runIndependentKernels(tree, hermetic, built.sysroot, kit, modules, audited, scrub, process.platform);
+    // Last, on the export the gate has read back and the six kernels have accepted: Doppio accepts an empty file.
+    checks.push(withDoppio(six, process.platform, process.arch, () => askDoppio(join(paths.kit, DOPPIO_FILE), DOPPIO_SHA256, tree, join(tree.root, EXPORT_FILE), scrub)));
   }
 
   // frozen-after: every input still hashes to what was read, and no source file came or went.

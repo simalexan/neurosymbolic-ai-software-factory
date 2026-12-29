@@ -129,6 +129,10 @@ test("the command lines, as make -n shows them: each goal is one of the kit's to
   assert.deepEqual(dry("lean-area-cheats", "LEAN_LOGS=/logs"), [`node ${bin}/run-tests.ts factory tests/lean/cheats --one-process > "/logs/cheats.log" 2>&1; echo $? > "/logs/cheats.status"`]);
   assert.deepEqual(dry("lean-area-gate", "LEAN_LOGS=/logs"), [`node ${bin}/run-tests.ts factory tests/lean/gate --files-at-once 2 > "/logs/gate.log" 2>&1; echo $? > "/logs/gate.status"`]);
   assert.deepEqual(dry("lean-area-rows", "LEAN_LOGS=/logs"), [`node ${bin}/run-tests.ts factory tests/lean/rows > "/logs/rows.log" 2>&1; echo $? > "/logs/rows.status"`]);
+  // One numbered part of an area's files goes after the area's own flags.
+  assert.deepEqual(dry("lean-area-cheats", "LEAN_LOGS=/logs", "SHARD=2/6", "AREA=cheats"), [`node ${bin}/run-tests.ts factory tests/lean/cheats --one-process --shard 2/6 > "/logs/cheats.log" 2>&1; echo $? > "/logs/cheats.status"`]);
+  // CI passes SHARD empty for the areas it does not split.
+  assert.deepEqual(dry("lean-area-rows", "LEAN_LOGS=/logs", "SHARD="), dry("lean-area-rows", "LEAN_LOGS=/logs"));
   const claims = dry("claims");
   assert.equal(claims.length, 1);
   assert.match(claims[0] ?? "", new RegExp(`^node ${bin}/check-claims\\.ts .*\\.claude/commands/goals\\.md`));
@@ -427,6 +431,38 @@ test("test-lean AREA=<area> runs that area alone; with no area at all it fails",
   });
 });
 
+test("test-lean SHARD=<i>/<n> runs that part of one area, and the last line does not claim the whole area", () => {
+  withStub(["alpha", "beta"], ({ run }) => {
+    const part = run(["test-lean", "AREA=beta", "SHARD=2/6"]);
+    assert.equal(part.status, 0, part.stderr);
+    assert.deepEqual(part.calls, [`${BIN}/run-tests.ts factory tests/lean/beta --shard 2/6`]);
+    assert.equal(lines(part.stdout).at(-1), "TEST-LEAN pass: 1 area (beta), shard 2/6 only");
+    const whole = run(["test-lean", "AREA=beta", "SHARD="]);
+    assert.deepEqual(whole.calls, [`${BIN}/run-tests.ts factory tests/lean/beta`]);
+    assert.equal(lines(whole.stdout).at(-1), "TEST-LEAN pass: 1 area (beta)");
+  });
+});
+
+test("planted: a SHARD that is not one, or has no area, is refused and starts nothing", () => {
+  withStub(["alpha"], ({ run, root }) => {
+    const marker = join(root, "ran");
+    const notOne = "SHARD is <i>/<n>, such as 2/6, or is not given";
+    const noArea = "SHARD needs an area: make test-lean AREA=<area> SHARD=<i>/<n>";
+    for (const [args, why] of [
+      [["test-lean", "AREA=alpha", "SHARD=x"], notOne],
+      [["test-lean", "AREA=alpha", "SHARD=1/2 3"], notOne],
+      [["test-lean", "AREA=alpha", `SHARD=$(shell touch ${marker})`], notOne],
+      [["test-lean", "SHARD=2/6"], noArea],
+    ] as const) {
+      const made = run(args);
+      assert.equal(made.status, 2, args.join(" "));
+      assert.deepEqual(made.calls, [], args.join(" "));
+      assert.equal(made.stderr.includes(`*** ${why}.  Stop.`), true, made.stderr);
+      assert.equal(existsSync(marker), false, args.join(" "));
+    }
+  });
+});
+
 const COMPONENT_GREEN = "COMPONENT GATES green: at the paranoid level the proof gate, the evidence gate where there is a model and the connect gate with the observed re-run where there is an observed step, for:";
 
 test("the component gates: the final gate's gates and re-runs for every frozen component, without the tests, and one closing line", () => {
@@ -531,7 +567,7 @@ test("planted: each failing part makes the final gate red and is named, and ever
 test("planted: the final gate runs every area of Lean-running tests, also when one is named on its command line", () => {
   withStub(["alpha", "beta"], ({ run, component }) => {
     component("bell", ["frozen.sha256"]);
-    const made = run(["factory-final-gate", "AREA=alpha", "COMPONENT=other", "PARANOID="]);
+    const made = run(["factory-final-gate", "AREA=alpha", "SHARD=1/2", "COMPONENT=other", "PARANOID="]);
     assert.equal(made.status, 0, made.stderr);
     assert.deepEqual(
       made.calls.filter((call) => call.includes("tests/lean/")).sort(),

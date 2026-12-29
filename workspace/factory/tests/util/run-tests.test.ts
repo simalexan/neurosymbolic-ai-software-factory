@@ -7,7 +7,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { test } from "node:test";
-import { parseDirs, reasonFor, verdict, type Summary } from "../../bin/run-tests.ts";
+import { parseDirs, reasonFor, shardOf, verdict, type Summary } from "../../bin/run-tests.ts";
 
 const BIN = resolve(import.meta.dirname, "..", "..", "bin", "run-tests.ts");
 
@@ -34,15 +34,33 @@ test("a failing run that has no failed test says why", () => {
 });
 
 test("the folders to run and the folders to skip are told apart", () => {
-  assert.deepEqual(parseDirs(["tests", "--skip", "tests/lean/"]), { dirs: ["tests"], skip: ["tests/lean"], oneProcess: false, filesAtOnce: 1 });
-  assert.deepEqual(parseDirs(["tests/lean/cheats", "--one-process"]), { dirs: ["tests/lean/cheats"], skip: [], oneProcess: true, filesAtOnce: 1 });
-  assert.deepEqual(parseDirs(["tests/lean/gate", "--files-at-once", "2"]), { dirs: ["tests/lean/gate"], skip: [], oneProcess: false, filesAtOnce: 2 });
+  assert.deepEqual(parseDirs(["tests", "--skip", "tests/lean/"]), { dirs: ["tests"], skip: ["tests/lean"], oneProcess: false, filesAtOnce: 1, shard: null });
+  assert.deepEqual(parseDirs(["tests/lean/cheats", "--one-process"]), { dirs: ["tests/lean/cheats"], skip: [], oneProcess: true, filesAtOnce: 1, shard: null });
+  assert.deepEqual(parseDirs(["tests/lean/gate", "--files-at-once", "2"]), { dirs: ["tests/lean/gate"], skip: [], oneProcess: false, filesAtOnce: 2, shard: null });
   for (const wrong of [["tests", "--files-at-once"], ["tests", "--files-at-once", "0"], ["tests", "--files-at-once", "two"], ["tests", "--one-process", "--files-at-once", "2"]]) assert.equal(parseDirs(wrong), null, wrong.join(" "));
   assert.equal(parseDirs(["--skip", "tests/lean"]), null);
   assert.equal(parseDirs(["tests", "--only", "x"]), null);
 });
 
-function run(files: Readonly<Record<string, string>>, dir = "tests"): { status: number | null; stdout: string } {
+test("the parts of a list together hold each name exactly once", () => {
+  const names = ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k"];
+  assert.deepEqual(shardOf(names, null), names);
+  assert.deepEqual(shardOf(names, { index: 2, of: 6 }), ["b", "h"]);
+  for (let of = 1; of <= 12; of += 1) {
+    const parts = Array.from({ length: of }, (_, i) => shardOf(names, { index: i + 1, of }));
+    assert.deepEqual(parts.flat().sort(), names, `${of} parts`);
+  }
+});
+
+test("a part is written <i>/<n>, both from 1 to 99 and i at most n, and goes with either way of running", () => {
+  assert.deepEqual(parseDirs(["tests", "--shard", "2/6"])?.shard, { index: 2, of: 6 });
+  assert.deepEqual(parseDirs(["tests", "--one-process", "--shard", "6/6"])?.shard, { index: 6, of: 6 });
+  assert.deepEqual(parseDirs(["tests", "--shard", "1/99", "--files-at-once", "2"])?.shard, { index: 1, of: 99 });
+  for (const wrong of ["0/6", "7/6", "6", "a/b", "1/0", "01/6", "1/100", "1/2/3", ""]) assert.equal(parseDirs(["tests", "--shard", wrong]), null, wrong);
+  assert.equal(parseDirs(["tests", "--shard"]), null);
+});
+
+function run(files: Readonly<Record<string, string>>, dir = "tests", options: readonly string[] = []): { status: number | null; stdout: string } {
   const root = mkdtempSync(join(tmpdir(), "factory-run-tests-"));
   try {
     for (const [path, text] of Object.entries(files)) {
@@ -51,7 +69,7 @@ function run(files: Readonly<Record<string, string>>, dir = "tests"): { status: 
     }
     mkdirSync(join(root, dir), { recursive: true });
     // A fresh environment: inside a test, Node marks its children as parts of the running suite, and the driver must count on its own.
-    const done = spawnSync(process.execPath, [BIN, root, dir], { encoding: "utf8", env: { PATH: process.env["PATH"] ?? "" } });
+    const done = spawnSync(process.execPath, [BIN, root, dir, ...options], { encoding: "utf8", env: { PATH: process.env["PATH"] ?? "" } });
     return { status: done.status, stdout: done.stdout };
   } finally {
     rmSync(root, { recursive: true, force: true });
@@ -83,6 +101,15 @@ test("from the command line: one passing test beside a skipped one is a pass, an
   const broken = run({ "tests/a.test.ts": `${HEAD}test("passes", () => {});\n`, "tests/b.test.ts": "import { nothing } from './missing.ts';\n" });
   assert.equal(broken.status, 1);
   assert.equal(broken.stdout.includes("\nnot ok tests/b.test.ts: the file did not load or did not finish\n"), true, broken.stdout);
+});
+
+test("from the command line: the two halves run different files and together all of them, and a part with nothing in it fails", () => {
+  const file = `${HEAD}test("passes", () => {});\n`;
+  const files = { "tests/c.test.ts": file, "tests/a.test.ts": file, "tests/b.test.ts": file };
+  assert.deepEqual(run(files, "tests", ["--shard", "1/2"]), { status: 0, stdout: "shard 1/2: 2 of 3 test files\ntest-file tests/a.test.ts\ntest-file tests/c.test.ts\ntests 2 passed 2 failed 0 skipped 0 todo 0\nTESTS PASS\n" });
+  assert.deepEqual(run(files, "tests", ["--shard", "2/2"]), { status: 0, stdout: "shard 2/2: 1 of 3 test files\ntest-file tests/b.test.ts\ntests 1 passed 1 failed 0 skipped 0 todo 0\nTESTS PASS\n" });
+  // planted: more parts than files.
+  assert.deepEqual(run(files, "tests", ["--shard", "4/4"]), { status: 1, stdout: "shard 4/4: 0 of 3 test files\ntests 0 passed 0 failed 0 skipped 0 todo 0\nno test ran\nTESTS FAIL\n" });
 });
 
 test("from the command line: a folder that is not there is one line on stderr and exit 2, with no stack trace", () => {

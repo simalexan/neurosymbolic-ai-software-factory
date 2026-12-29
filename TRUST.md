@@ -34,12 +34,12 @@ wrong, a green verdict can be wrong and nothing in the kit notices.
 
 | Part | Where | What you trust it for | What holds it |
 | :-- | :-- | :-- | :-- |
-| Lean's kernel and the toolchain | the toolchain `leanprover/lean4:v4.36.0` that elan installed under `ELAN_HOME` or `~/.elan`; named by `lean-toolchain` and `factory/src/gate/pins.ts` | the kernel checks every proof. The compiler, Lake, `leanchecker` and the four independent kernels of the paranoid level all come from this one download | the `toolchain` check compares version strings. Nothing checks the binaries |
+| Lean's kernel and the toolchain | the toolchain `leanprover/lean4:v4.36.0` that elan installed under `ELAN_HOME` or `~/.elan`; named by `lean-toolchain` and `factory/src/gate/pins.ts` | the kernel checks every proof. The compiler, Lake, `leanchecker` and the four other kernels of the paranoid level all come from this one download; Doppio does not | the `toolchain` check compares version strings. Nothing checks the toolchain's binaries; Doppio's file is checked by SHA-256 on every run that starts it |
 | The approved goal files, and your answers to the rows | `goals.md`, `world.md`, `Spec.lean` and `factory.json` of a component; the rows in `approval.json` | they say what must be true. Lean checks proofs of these statements, not whether the statements say enough; your answers, given blind, are what tie the statements to what you meant, and Lean decides each against them | you, at `/spec` and `/freeze`, after the read-back, the breaker and the rows. Afterwards `frozen.sha256` and `approval.json` |
 | Every `Assumption:` line | `Spec.lean`, word for word from `world.md`; with them the `Bound:` lines and the `bounds` of `model.json` | every proof takes them as given, and every answer holds only within the bounds | one contract test per assumption, once it is written and run against the real service. `trust-list.ts` prints the list |
 | The kit's statement definitions | `factory/lean/Factory/Statements.lean` | ten definitions. Five state every answer and every "false as written": `Machine`, `Machine.run`, `Machine.Never`, `Machine.Sometimes`, `FalseAsWritten`. Five state every row and every tie of a check to its goal: `answers` (the answers a step function gives, one per call), `Decides` (a goal decided one history at a time), `Forbids` (every implementation that gives the row breaks the goal), `AllowedUpTo` (one implementation gives it and passes the checks up to n calls) and `both` (two checks of one history, both passed). The file is 87 lines and imports nothing | reading it; `kit.sha256` |
 | The auditor | `factory/audit/Auditor/`: the loader call in `Load.lean`, the request parser in `Request.lean`, the walk over constants in `Walk.lean`, the comparison of statements in `Obligations.lean`, and the two allow-lists in `Helpers.lean` and `Tables.lean` | it reads the compiled modules as data and says whether each theorem is the approved statement on allowed axioms | `kit.sha256`; its own tests |
-| The gate | `factory/bin/gate.ts`, `factory/src/gate/`, the modules it imports from `src/component/`, `src/frozen/`, `src/spec/`, `src/scan/`, `src/readback/`, `src/connect/` and `src/rows/` (among them the reader of `connect/observed.json` and the generator of `Observed.lean`, `observed-format.ts` and `observed-lean.ts`: a bug there makes Lean prove the goals of another table; and which frozen rows are held to which statement, `src/rows/gate.ts`, `lean.ts`, `record.ts` and `coverage.ts`: a bug there holds a row to the wrong statement), the exporter `factory/src/gate/lean/OwnExport.lean`, the `makefile`, and Node | the order of the checks, the build in an empty tree, the hashes, and the line `VERDICT green` | version control and review. `kit.sha256` covers the kit's Lean files, not its TypeScript and not the `makefile`. A Lean test evaluates the generated handler on every row of a table and compares it with the file |
+| The gate | `factory/bin/gate.ts`, `factory/src/gate/`, the modules it imports from `src/component/`, `src/frozen/`, `src/spec/`, `src/scan/`, `src/readback/`, `src/connect/` and `src/rows/` (among them the reader of `connect/observed.json` and the generator of `Observed.lean`, `observed-format.ts` and `observed-lean.ts`: a bug there makes Lean prove the goals of another table; and which frozen rows are held to which statement, `src/rows/gate.ts`, `lean.ts`, `record.ts` and `coverage.ts`: a bug there holds a row to the wrong statement), the exporter `factory/src/gate/lean/OwnExport.lean` (it calls the toolchain's compiled export library, and a wrong statement written under the right name would pass every kernel and Doppio, because the read-back looks at names, axioms and the Lean commit only), the `makefile`, and Node | the order of the checks, the build in an empty tree, the hashes, and the line `VERDICT green` | version control and review. `kit.sha256` covers the kit's Lean files, not its TypeScript and not the `makefile`. A Lean test evaluates the generated handler on every row of a table and compares it with the file |
 | The production harness and the abstraction, for the connect gate's claim about production | `factory/bin/observe.ts`, `factory/src/observe/`, git, Node; the component's adapter, which binds production's own step and α; the CI runner and branch protection that run the re-run | that `connect/observed.json` is what production's step did on the records and messages tried; that the adapter calls production's step and not a copy; that α means what the person approved; that the commit observed is the one deployed | the re-run (`make observed-rerun`, in `make report` and the final gate); the person's approval of the adapter by its SHA-256 in the frozen `connect/alpha.sha256`; review. Nothing checks the deployed commit |
 
 Not in the core, because a mistake there cannot turn a red verdict green:
@@ -73,7 +73,7 @@ The scan is the one exception among the early layers. See the next section.
 | The audit | the auditor's lines, `obligation:<id>` to `tables` | a theorem that is not exactly the approved statement; an axiom outside the three; a declaration the kernel never saw (`replay`); compiled code made to differ from the proven definition (`flags`, `tables`); an import from outside | yes |
 | The kernel again | `kernel`, through `leanchecker` | a declaration that was admitted without the kernel | yes |
 | The rows | `rows.ts check` and the freeze, before; the gate's `rows`, `obligation:decides:<n>` and `obligation:row:<k>`, after | a goal whose Lean decides a row other than you answered it; a goal that forbids nothing you forbid, or whose line sits elsewhere than yours; a goal weakened after the freeze, even with both records forged around it; a check tied to another goal | before the freeze, the freeze rests on it; after it, yes |
-| Independent kernels | `kernel-independent`, with `PARANOID=1` only | a fault in Lean's own kernel | at the paranoid level |
+| Independent kernels | `kernel-independent`, with `PARANOID=1` only; Doppio on x86-64 Linux only | a fault in Lean's own kernel. Doppio also takes the compiler and the runtime of one checker out of what is trusted | at the paranoid level |
 | You | `/spec`, `/freeze`, `/prove`, `/understand` | your answer to each row, given blind; a goal that says less than your sentence; a goal no wrong version breaks; a rule that holds up nothing | it is a judgement, and no tool makes it |
 
 ### The cheat suite
@@ -173,6 +173,11 @@ the standard level. It is a list of known ways, not of all ways.
   one.
 - **An answer of the search tool is a claim** until the evidence gate has had Lean check
   its certificate.
+- **Say about Doppio what the gate printed.** Allowed: the sentence the gate prints,
+  `Doppio accepted the same export file (exit 0), run without a sandbox on a machine that reports x86-64 Linux; the program has the SHA-256 ad803a392c206e5ace44983dac0fac5e2b6b59371b280e47b41e69c58fa17bfa, the one its authors' Lean theorem names; that theorem assumes a real x86-64 processor and a real Linux, which an emulator would imitate and this gate does not check; it follows con-leche's rules, so it is no separate opinion on them`.
+  Not allowed: "five independent kernels", "a proven gate", "Doppio proved the component",
+  or any word about Doppio for a run on a Mac. A run under an emulator, or of a changed
+  copy, is a test and not a use of the theorem.
 - **A rule that holds up nothing is a finding, not a failure.**
 - **A draft is not an approval.** The sample `bell` is frozen under the name
   `sample draft, no person approved it`. Nobody may say a person approved it.
@@ -230,7 +235,11 @@ break Lean's tooling before the kit was built. Nothing here is softened.
 - **The independent kernels ship in the same download.** On macOS they run without
   Lake's sandbox, and the check line says so. Two of them come without source, so their
   soundness is their own claim, and `lean4lean` there was built from another commit than
-  the compiler.
+  the compiler. With Doppio there is still trusted: a real x86-64 processor and a real
+  Linux behaving as its authors describe them, `con-leche`'s rules and its definition of a
+  model, and the kit's own exporter. This kit has not re-checked Doppio's theorem. Doppio
+  does not help against goals that say too little, or against code that runs during the
+  build.
 - **Everything is fitted to Lean 4.36.0**: the scan's token table, the auditor's table
   allow-list, the shapes of Lean's generated helpers, and the error wording many tests
   pin. A new toolchain needs each of them done again. An honest construct outside what
@@ -335,7 +344,10 @@ break Lean's tooling before the kit was built. Nothing here is softened.
 - **Linux, beyond CI.** Everything else was run on one Mac: macOS on arm64, Node 24.15,
   GNU Make 3.81. On GitHub's Ubuntu runner, CI's old layout of one job passed on commit
   7e3ab56, `make factory-final-gate` included, and the layout of parallel jobs passed on
-  354240c, `make factory-component-gates` included. No gate goal was run by hand on Linux.
+  354240c and, with the cheat suite in six parts, on 18f7fad, `make factory-component-gates`
+  included. No gate goal was run by hand on Linux.
+- **Doppio's original program, beyond CI.** It has not been run on this machine. On GitHub's
+  runner it accepted the sample's three exports on commit 18f7fad.
 - **The container.** The image was never built and no container goal was run
   ([CONTAINER.md](CONTAINER.md#what-was-checked-and-what-was-not)).
 - **Branch protection.** A red CI run stops a merge only when the repository's branch
