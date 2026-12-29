@@ -12,7 +12,7 @@ macOS, is enough.
 > not running on the machine where these files were written, and the CI workflow cannot be
 > run from there either. What was checked without them, and what was not, is listed at the
 > end, under [What was checked, and what was not](#what-was-checked-and-what-was-not).
-> Treat the first `make init` and the first run of CI's present layout as the test.
+> Treat the first `make init` as the test.
 
 ## Quick start
 
@@ -277,7 +277,9 @@ rests on.
 `test`, `test-lean` and `factory-final-gate`, one after another. It ran on GitHub's Ubuntu
 runner on commit 7e3ab56. The fast tests and the Lean-running tests passed; the Lean-running
 tests took 52 minutes in that one job. One job per area passed on commit 354240c, and a
-later green run took 16 minutes. Only the six-part split of the cheat suite has not run.
+later green run took 16 minutes. The present layout, with the cheat suite in six jobs, passed
+on commit 18f7fad: all 21 jobs, in 5 minutes. In its `gates` job Doppio accepted the exports of
+the proof, evidence and connect gates.
 
 A red run stops a merge only when the repository's branch protection requires each of these
 jobs as a check. That is a setting of the repository on GitHub; no file here can make it.
@@ -361,18 +363,18 @@ Not checked:
   `shell`, `claude`, `root` or `check-sandbox`.
 - `bwrap` was never started in a container. That the three options of
   `DOCKER_SANDBOX_OPTS` are enough rests on reading. On GitHub's runner it was started by the
-  gates at the paranoid level and by the Lean-running tests, which passed in both CI runs
+  gates at the paranoid level and by the Lean-running tests, which passed in the CI runs named there
   ([CI](#ci)).
 - The workflow's layout of one job per area passed on 354240c, all 16 jobs, and in a later
-  run. The split of the cheat suite into six jobs has not run. The old layout of one job ran
+  run. With the cheat suite in six jobs, all 21 jobs passed on 18f7fad. The old layout of one job ran
   once, on 7e3ab56, and passed, `make factory-final-gate` included.
 - On Linux the kit has run only in CI: the fast tests, the Lean-running tests,
-  `make factory-final-gate` (7e3ab56) and `make factory-component-gates` (354240c), all
+  `make factory-final-gate` (7e3ab56) and `make factory-component-gates` (354240c, 18f7fad), all
   passing. No gate goal was run there by hand.
 - `make claude` was not run, and at the time of writing `workspace/package.json` does not
   list Claude Code.
 - The size of the image and the time of a build were not measured. CI's old layout took
   1 hour 50 minutes: the Lean-running tests 52 minutes, then the final gate, which ran them
   again, 56 minutes. One job per area took 42 minutes on 354240c, set by the cheat suite's
-  job, every other job ending within 7 minutes, and 16 minutes in a later run. The time with
-  the cheat suite in six jobs was not measured.
+  job, every other job ending within 7 minutes, and 16 minutes in a later run. With the cheat
+  suite in six jobs the run took 5 minutes on 18f7fad; the longest job was the area `gate`.

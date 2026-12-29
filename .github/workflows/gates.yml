@@ -24,7 +24,8 @@
 # which took 52 minutes in one job on GitHub's runner, and the final gate after them passed.
 # The layout of one job per area first ran on 354240c: all 16 jobs passed in 42 minutes, set by
 # the cheat suite's job; every other job ended within 7 minutes. A later green run took 16
-# minutes. The layout below, with the cheat suite in six parts, has not run yet.
+# minutes. The layout below, with the cheat suite in six parts, first ran on 18f7fad: all 21 jobs
+# passed in 5 minutes, and Doppio accepted the sample's three exports.
 #
 # The image vm/Dockerfile is not used here: the runner gets the same tools directly
 # (.github/actions/setup).

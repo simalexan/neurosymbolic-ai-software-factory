@@ -489,9 +489,9 @@ x86-64 Linux, after a yes, it goes on with:
 ; Doppio accepted the same export file (exit 0), run without a sandbox on a machine that reports x86-64 Linux; the program has the SHA-256 ad803a392c206e5ace44983dac0fac5e2b6b59371b280e47b41e69c58fa17bfa, the one its authors' Lean theorem names; that theorem assumes a real x86-64 processor and a real Linux, which an emulator would imitate and this gate does not check; it follows con-leche's rules, so it is no separate opinion on them
 ```
 
-Doppio has not run on a native machine yet: the runs that passed on GitHub's Ubuntu runner
-([CONTAINER.md](CONTAINER.md#ci)) were made before the gate asked it. Whether bubblewrap starts in the
-container rests on reading, not on a run; see
+Doppio too has run in CI only: on commit 18f7fad it accepted the sample's exports of the proof,
+evidence and connect gates on GitHub's Ubuntu runner ([CONTAINER.md](CONTAINER.md#ci)). Whether
+bubblewrap starts in the container rests on reading, not on a run; see
 [CONTAINER.md](CONTAINER.md#the-sandbox-inside-the-container).
 
 ## How goal statuses and answers are derived

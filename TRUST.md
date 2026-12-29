@@ -344,10 +344,10 @@ break Lean's tooling before the kit was built. Nothing here is softened.
 - **Linux, beyond CI.** Everything else was run on one Mac: macOS on arm64, Node 24.15,
   GNU Make 3.81. On GitHub's Ubuntu runner, CI's old layout of one job passed on commit
   7e3ab56, `make factory-final-gate` included, and the layout of parallel jobs passed on
-  354240c, `make factory-component-gates` included. No gate goal was run by hand on Linux.
-  The cheat suite in six parts has not run yet.
-- **Doppio's original program.** It has not been run on this machine; its first native run
-  is in CI.
+  354240c and, with the cheat suite in six parts, on 18f7fad, `make factory-component-gates`
+  included. No gate goal was run by hand on Linux.
+- **Doppio's original program, beyond CI.** It has not been run on this machine. On GitHub's
+  runner it accepted the sample's three exports on commit 18f7fad.
 - **The container.** The image was never built and no container goal was run
   ([CONTAINER.md](CONTAINER.md#what-was-checked-and-what-was-not)).
 - **Branch protection.** A red CI run stops a merge only when the repository's branch

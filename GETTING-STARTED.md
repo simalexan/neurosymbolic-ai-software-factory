@@ -172,8 +172,8 @@ On Linux the kernels run inside bubblewrap. That has run in CI only, on GitHub's
 ([CONTAINER.md](CONTAINER.md#ci)). On x86-64 Linux the gate also
 runs Doppio, and after a yes the line names it:
 `Doppio accepted the same export file (exit 0)`, followed by what that yes rests on
-([GATE.md](GATE.md#the-kernel-re-check-and-the-independent-kernels)). No native run of Doppio
-has been made yet.
+([GATE.md](GATE.md#the-kernel-re-check-and-the-independent-kernels)). That too has run
+in CI only.
 
 **A red verdict** looks like this. The other component, `turnstile`, holds only its two
 sentence files:

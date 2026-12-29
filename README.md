@@ -94,9 +94,10 @@ run found 3 fast tests that failed only on Linux; after the fix, on commit `7e3a
 step up to the final gate passed: the pinned Lean, the toolchain check, the sandbox probe, the
 claims check, the fast tests and all thirteen areas of the Lean-running tests, which took
 52 minutes in one job, and its final gate passed. CI now runs the final gate as 21 jobs that
-run at once (`.github/workflows/gates.yml`), the cheat suite in six parts, and that split has
-not run yet. The layout before it, 16 jobs, passed on commit `354240c` in 42 minutes and took
-16 minutes in a later run. The container image was never built. Neither hook was seen at work
+run at once (`.github/workflows/gates.yml`), the cheat suite in six parts: all 21 passed on
+commit `18f7fad` in 5 minutes, and there Doppio accepted the sample's three exports. The layout
+before it, 16 jobs, passed on commit `354240c` in 42 minutes and took 16 minutes in a later
+run. The container image was never built. Neither hook was seen at work
 in a live Claude Code session, no command or agent definition was run as a slash command or as
 an agent, and no skill was seen loaded.
 

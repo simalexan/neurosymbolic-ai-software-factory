@@ -511,7 +511,7 @@ observed re-run where there is an observed step. Its closing line starts with
 that is not frozen. `.github/workflows/gates.yml` at the repository root splits it into jobs
 that run at the same time: the fast checks, one job per area of Lean-running tests with the
 cheat suite in six, and `make factory-component-gates`. One job per area passed on `354240c`,
-and a later green run took 16 minutes; the six-part split has not run yet
+and a later green run took 16 minutes; with the cheat suite in six, 5 minutes on `18f7fad`
 ([CONTAINER.md](CONTAINER.md#ci)).
 
 No agent runs the final gate. On one Mac it took 8 minutes 16 seconds, 9 minutes 44 seconds
