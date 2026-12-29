@@ -11,8 +11,9 @@ import { parseVerdict } from "../../src/report/verdict-file.ts";
 import { renderReport } from "../../src/report/render-report.ts";
 import { stableStringify } from "../../src/util/stable-json.ts";
 import type { Check, Verdict } from "../../src/types.ts";
+import { DOPPIO_DID_NOT_RUN } from "../../src/gate/doppio.ts";
 import { ALPHA, bellObserved, COMMIT } from "../connect/observed-helpers.ts";
-import { inputOf, INPUTS, passingChecks, section, type Scenario } from "./helpers.ts";
+import { inputOf, INPUTS, passingChecks, proofVerdict, section, type Scenario } from "./helpers.ts";
 
 const NO_COMMIT = "with no commit recorded (no repository around the adapter, or no commit yet)";
 
@@ -104,6 +105,18 @@ test("the strict reader takes a connect verdict, which alone has the key observe
   assert.match(badStatus.ok ? "" : badStatus.problems.join("\n"), /observed\[0\]\.status must be one of "holds", "broken", "unproven"/);
   const wrongGate = parseVerdict(text, { component: "bell", gate: "proof" });
   assert.deepEqual(wrongGate.ok ? [] : wrongGate.problems, ["proof verdict: it is a verdict of the connect gate, not of the proof gate"]);
+});
+
+test("a paranoid connect verdict made where Doppio cannot run says so, after the proof gate's own line", () => {
+  const skipped = (verdict: Verdict): Verdict => ({ ...verdict, level: "paranoid", checks: verdict.checks.map((check) => (check.id === "kernel-independent" ? { ...check, detail: `the kernels accepted the export; ${DOPPIO_DID_NOT_RUN}` } : check)) });
+  const lines = (scenario: Scenario): string[] => section(report(scenario).text, "## What was not checked").filter((line) => line.startsWith("- Doppio"));
+  const files = observedFiles();
+  const connect = skipped(connectVerdict());
+  const proof = skipped(proofVerdict());
+  assert.deepEqual(lines({ files, connect, rerun: rerunPass(COMMIT) }), ["- Doppio, for the connect gate: it did not run, because it needs x86-64 Linux."]);
+  assert.deepEqual(lines({ files, proof, connect, rerun: rerunPass(COMMIT) }), ["- Doppio, for the proof gate: it did not run, because it needs x86-64 Linux.", "- Doppio, for the connect gate: it did not run, because it needs x86-64 Linux."]);
+  // With no observed step the connect gate is not spoken of at all.
+  assert.deepEqual(lines({ proof }), ["- Doppio, for the proof gate: it did not run, because it needs x86-64 Linux."]);
 });
 
 test("a component with no observed step: no connect line, no section, and the report is what it was", () => {

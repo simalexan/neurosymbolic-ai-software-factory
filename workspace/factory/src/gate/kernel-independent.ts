@@ -4,8 +4,12 @@
 //
 // Lake's `check` command sandboxes those kernels with Linux bubblewrap. Where there is none (macOS)
 // the gate has to pass --inadvisably-no-sandbox, and the check line says so every time.
+//
+// Doppio is asked after this function, in doppio.ts, because Lake cannot run it.
+import { existsSync } from "node:fs";
 import { join } from "node:path";
 import type { Check } from "../types.ts";
+import type { ToolResult } from "../util/run-tool.ts";
 import { compareCodeUnits } from "../util/paths.ts";
 import { count, oneLine, type Scrub } from "./detail.ts";
 import { readExport } from "./export-reader.ts";
@@ -18,7 +22,7 @@ import type { Tree } from "./tree.ts";
 
 export const SKIPPED_AT_STANDARD = "skipped (standard level)";
 export const NO_SANDBOX_FLAG = "--inadvisably-no-sandbox";
-const EXPORT_FILE = "export.ndjson";
+export const EXPORT_FILE = "export.ndjson";
 const EXPORTER = "OwnExport.lean";
 const MESSAGE_LIMIT = 300;
 
@@ -53,6 +57,35 @@ export function readLakeCheck(stdout: string): LakeCheckReading {
   return { accepted: accepted.sort(compareCodeUnits), rejected: rejected.sort(compareCodeUnits), axioms };
 }
 
+/** Where the pinned toolchain holds the compiled form of the export library (Lake/Config/InstallPath.lean builds the name so). */
+export function exportLibrary(sysroot: string, platform: string): string {
+  return join(sysroot, "lib", "lean", `libLake_shared.${platform === "darwin" ? "dylib" : "so"}`);
+}
+
+/** The library when this toolchain holds it, otherwise null: the export is then interpreted, slower and the same. */
+export function exportLibraryIn(sysroot: string, platform: string): string | null {
+  const library = exportLibrary(sysroot, platform);
+  return existsSync(library) ? library : null;
+}
+
+/**
+ * Runs the gate's exporter, which writeExporter has put into the tree, over `modules` into
+ * `outputPath`. `library` is the export library's compiled form, or null to have it interpreted.
+ *
+ * The export library is trusted either way. This runs the toolchain's compiled copy of it instead
+ * of interpreting it. The read-back checks names, axioms and the Lean commit, not statements, so a
+ * library that wrote a wrong statement under the right name would pass every kernel.
+ * tests/lean/gate/paranoid.test.ts holds the two ways to the same bytes.
+ *
+ * LEAN_ABORT_ON_PANIC is what Lake sets for its own exporter (Lake/CLI/Check.lean): without it the
+ * export library only prints a message and goes on when a constant is missing.
+ */
+export function runExporter(tree: Tree, hermetic: Hermetic, sysroot: string, outputPath: string, modules: readonly string[], library: string | null): ToolResult {
+  const load = library === null ? [] : [`--load-dynlib=${library}`];
+  const env = { ...searchPathEnv(tree, sysroot), LEAN_ABORT_ON_PANIC: "1" };
+  return runToolchain(hermetic, tree.root, ["lean", ...load, "--run", join(tree.helper, EXPORTER), outputPath, ...modules], TIMEOUT_MS.exportRun, env);
+}
+
 /**
  * `modules` are the compiled component modules; `audited` are the theorems whose audit line
  * passed, which must all be in the export. `platform` is process.platform.
@@ -64,7 +97,7 @@ export function runIndependentKernels(tree: Tree, hermetic: Hermetic, sysroot: s
   if (!writeExporter(tree, kit)) return fail(`the gate's exporter ${EXPORTER_FILE} is not among the kit files`);
 
   const exportPath = join(tree.root, EXPORT_FILE);
-  const exported = runToolchain(hermetic, tree.root, ["lean", "--run", join(tree.helper, EXPORTER), exportPath, ...modules], TIMEOUT_MS.exportRun, searchPathEnv(tree, sysroot));
+  const exported = runExporter(tree, hermetic, sysroot, exportPath, modules, exportLibraryIn(sysroot, platform));
   const exportStopped = stoppedHow(exported);
   if (exportStopped !== null) return fail(`the exporter ${exportStopped}`);
   if (exported.kind !== "exited" || exported.status !== 0) return fail(`the exporter exited ${exported.kind === "exited" ? exported.status : "?"}: ${oneLine(scrub(outputOf(exported).stderr), MESSAGE_LIMIT)}`);

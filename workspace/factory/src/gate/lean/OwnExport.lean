@@ -1,5 +1,8 @@
-import Lean
-import LeanExport.Basic
+module
+
+public meta import Lean.Environment
+public meta import Lean.Util.Path
+public meta import LeanExport.Basic
 /-!
 The gate's own exporter, for the paranoid level.
 
@@ -11,6 +14,11 @@ modules (private and generated ones included), and writes them, closed under dep
 
 It elaborates no component source and runs no component code: `importModules` is called with
 `loadExts := false`, so no extension table of a component module is read and no initializer runs.
+
+It is a `module`, and its imports are `meta`, for one reason: Lean then loads only the public part of
+its own library for this program. As a plain file it also mapped the private part, 1.3 GB that nothing
+here reads, and on a machine short of memory the export then took up to 28 seconds. The written file
+is the same byte for byte.
 
 Unsafe and partial constants are left out. The kernel does not check them and the independent
 kernels refuse them; a theorem cannot refer to one, and the auditor's `flags` check reports them.
@@ -27,9 +35,9 @@ set_option autoImplicit false
 
 open Lean
 
-def usage : String := "usage: OwnExport.lean <out.ndjson> <Module> [<Module> ...]"
+meta def usage : String := "usage: OwnExport.lean <out.ndjson> <Module> [<Module> ...]"
 
-def main (args : List String) : IO UInt32 := do
+public meta def main (args : List String) : IO UInt32 := do
   match args with
   | out :: first :: rest =>
     let modules := (first :: rest).map String.toName

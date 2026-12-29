@@ -4,7 +4,8 @@
 //   evidence   also Model and every Certs.* module: every answer of the search tool checked by Lean
 //   connect    Spec, Bridge, Observed and ObservedProofs, nothing of Impl: every goal holds for production's
 //              step as the harness observed it (connect/observed.json), checked by Lean. It runs no production code
-//   --paranoid also re-checks an export with the independent kernels shipped with the toolchain
+//   --paranoid also re-checks an export with the independent kernels shipped with the toolchain and,
+//              on x86-64 Linux, with Doppio
 //   --json     writes the verdict (the Verdict of src/types.ts) to <file>
 //   --keep     keeps the temporary tree and prints its place on stderr
 // Prints one line per check, `ok <id> <detail>` or `FAIL <id> <detail>`, then `VERDICT green` or

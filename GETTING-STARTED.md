@@ -167,9 +167,13 @@ make factory-proof-gate COMPONENT=bell PARANOID=1
 
 The line `kernel-independent` then names the kernels that accepted the component: Lean's
 own twice, and `con-leche`, `con-ron`, `lean4lean` and `nanoda`. On macOS it ends with
-`run with --inadvisably-no-sandbox: Lake's sandbox needs Linux bubblewrap, so on this machine the checkers ran without one`.
-On Linux the kernels run inside bubblewrap. That ran once, in the Lean-running tests of one CI
-run on GitHub's Ubuntu runner ([CONTAINER.md](CONTAINER.md#ci)).
+`run with --inadvisably-no-sandbox: Lake's sandbox needs Linux bubblewrap, so on this machine the checkers ran without one; Doppio did not run: it needs x86-64 Linux, so this verdict says nothing about it`.
+On Linux the kernels run inside bubblewrap. That has run in CI only, on GitHub's Ubuntu runner
+([CONTAINER.md](CONTAINER.md#ci)). On x86-64 Linux the gate also
+runs Doppio, and after a yes the line names it:
+`Doppio accepted the same export file (exit 0)`, followed by what that yes rests on
+([GATE.md](GATE.md#the-kernel-re-check-and-the-independent-kernels)). No native run of Doppio
+has been made yet.
 
 **A red verdict** looks like this. The other component, `turnstile`, holds only its two
 sentence files:

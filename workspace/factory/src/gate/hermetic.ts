@@ -4,6 +4,7 @@
 // toolchain program runs through `elan run <pinned toolchain>` with exactly the variables below.
 import { homedir } from "node:os";
 import { join } from "node:path";
+import { runToolsTogether, type ToolCall } from "../util/run-together.ts";
 import { runTool, type ToolResult } from "../util/run-tool.ts";
 import { TOOLCHAIN } from "./pins.ts";
 
@@ -36,9 +37,19 @@ export function hermeticEnv(hermetic: Hermetic, extra: Readonly<Record<string, s
   };
 }
 
-/** Runs one program of the pinned toolchain (`lean`, `lake`, `leanchecker`) and waits for it. One process at a time. */
+function toolchainCall(hermetic: Hermetic, cwd: string, args: readonly string[], timeoutMs: number, extra: Readonly<Record<string, string>>): ToolCall {
+  return { command: join(hermetic.elanHome, "bin", "elan"), args: ["run", TOOLCHAIN, ...args], opts: { cwd, timeoutMs, env: hermeticEnv(hermetic, extra) } };
+}
+
+/** Runs one program of the pinned toolchain (`lean`, `lake`, `leanchecker`) and waits for it. */
 export function runToolchain(hermetic: Hermetic, cwd: string, args: readonly string[], timeoutMs: number, extra: Readonly<Record<string, string>> = {}): ToolResult {
-  return runTool(join(hermetic.elanHome, "bin", "elan"), ["run", TOOLCHAIN, ...args], { cwd, timeoutMs, env: hermeticEnv(hermetic, extra) });
+  const call = toolchainCall(hermetic, cwd, args, timeoutMs, extra);
+  return runTool(call.command, call.args, call.opts);
+}
+
+/** The same for several argument lists, one process each, at most `atOnce` at a time. The results are in the order of the lists. */
+export function runToolchainTogether(hermetic: Hermetic, cwd: string, argLists: readonly (readonly string[])[], timeoutMs: number, atOnce: number, extra: Readonly<Record<string, string>> = {}): ToolResult[] {
+  return runToolsTogether(argLists.map((args) => toolchainCall(hermetic, cwd, args, timeoutMs, extra)), atOnce);
 }
 
 /** How a child process ended when it did not exit by itself, in words for a check line. */

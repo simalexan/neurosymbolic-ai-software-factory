@@ -23,6 +23,7 @@ paranoid := $(value PARANOID)
 draft := $(value DRAFT)
 area := $(value AREA)
 jobs-given := $(value JOBS)
+shard := $(value SHARD)
 
 # The approver's name reaches freeze.ts through the environment, so that no character of it is
 # read by make or by the shell.
@@ -32,7 +33,7 @@ unexport APPROVED_BY
 # make exports a variable given on the command line, and since GNU Make 4.4 every $(shell …)
 # expands the exported variables for its command: a function call written in one would run.
 # No tool reads these from its environment; a nested make still gets them through MAKEFLAGS.
-unexport COMPONENT PARANOID DRAFT AREA JOBS
+unexport COMPONENT PARANOID DRAFT AREA JOBS SHARD
 
 comma := ,
 
@@ -63,6 +64,12 @@ slow-areas := gate cheats audit rows
 start-order = $(foreach slow,$(slow-areas),$(filter $(slow),$(areas))) $(filter-out $(slow-areas),$(areas))
 jobs = $(if $(strip $(jobs-given)),$(if $(filter-out 1,$(words $(jobs-given)))$(call without,0 1 2 3 4 5 6 7 8 9,$(jobs-given)),$(error JOBS is a whole number),$(jobs-given)),1)
 
+# One numbered part of an area's test files (bin/run-tests.ts). Only digits and `/` reach the
+# command; the driver checks the numbers. It needs an area: a part of every area is no part of a
+# run anyone asked for. An empty SHARD is none, because CI passes it so for the areas it does not split.
+shard-characters := 0 1 2 3 4 5 6 7 8 9 /
+shard-flag = $(if $(strip $(shard)),$(if $(filter-out 1,$(words $(shard)))$(call without,$(shard-characters),$(shard)),$(error SHARD is <i>/<n>$(comma) such as 2/6$(comma) or is not given),$(if $(strip $(area)),--shard $(strip $(shard)),$(error SHARD needs an area: make test-lean AREA=<area> SHARD=<i>/<n>))))
+
 # The documents the claims check reads: whichever of them exist.
 claim-files := $(wildcard ../*.md *.md $(KIT)/README.md $(KIT)/*/README.md $(KIT)/templates/component/README.md .claude/commands/*.md .claude/agents/*.md .claude/skills/*/SKILL.md components/*/REPORT.md)
 
@@ -92,7 +99,7 @@ typecheck: ## Type-check the tooling and every component's TypeScript
 test: ## Run the fast tests of the tooling: every test except those under tests/lean
 	@$(NODE) $(BIN)/run-tests.ts $(KIT) tests --skip tests/lean
 
-test-lean: ## Run the tests that run Lean, JOBS areas side by side (AREA=<area> runs one area, JOBS=1 one after another)
+test-lean: ## Run the tests that run Lean, JOBS areas side by side (AREA=<area> runs one area, with SHARD=<i>/<n> one part of it; JOBS=1 one after another)
 	@$(if $(areas),,$(error no area of Lean-running tests under $(KIT)/tests/lean))
 	@echo "test-lean: $(area-count), $(jobs) at a time ($(areas)); what each one printed follows when all have ended"
 	@mkdir -p "$(TRANSIENT)" && logs=$$(mktemp -d "$(TRANSIENT)/test-lean-XXXXXX") || exit 2; \
@@ -105,13 +112,13 @@ test-lean: ## Run the tests that run Lean, JOBS areas side by side (AREA=<area> 
 		[ "$$(cat "$$logs/$$area.status" 2>/dev/null)" = 0 ] || failed="$$failed $$area"; \
 	done; \
 	if [ -n "$$failed" ]; then echo "TEST-LEAN fail:$$failed"; exit 1; fi; \
-	echo "TEST-LEAN pass: $(area-count) ($(areas))"
+	echo "TEST-LEAN pass: $(area-count) ($(areas))$(if $(shard-flag),$(comma) shard $(strip $(shard)) only)"
 
 # One area of test-lean. Its lines go to a file, so that areas running side by side do not mix
 # theirs; test-lean prints the files in order. It always succeeds: the status is in a file too.
 lean-area-%: FORCE
 	@$(if $(LEAN_LOGS),,$(error lean-area-$* is a step of test-lean. Run: make test-lean AREA=$*))
-	@$(NODE) $(BIN)/run-tests.ts $(KIT) tests/lean/$*$(if $(area-flags), $(area-flags)) > "$(LEAN_LOGS)/$*.log" 2>&1; echo $$? > "$(LEAN_LOGS)/$*.status"
+	@$(NODE) $(BIN)/run-tests.ts $(KIT) tests/lean/$*$(if $(area-flags), $(area-flags))$(if $(shard-flag), $(shard-flag)) > "$(LEAN_LOGS)/$*.log" 2>&1; echo $$? > "$(LEAN_LOGS)/$*.status"
 
 # The cheat suite, the longest area, runs its files in one process: they share the harness's one
 # queue of gate runs, which then stays full from the first file to the last. The gate area's
@@ -207,7 +214,7 @@ factory-component-gates: ## The gates at the paranoid level for every frozen com
 	echo "COMPONENT GATES green: at the paranoid level the proof gate, the evidence gate where there is a model and the connect gate with the observed re-run where there is an observed step, for:$$frozen$$left"
 
 # Every part runs whatever failed before it, and the last line names each part that failed.
-# An AREA given on the command line is not passed on: the final gate runs every area.
+# An AREA or SHARD given on the command line is not passed on: the final gate runs every area, whole.
 # The Lean-running tests take longest by far. The type check, the fast tests and then the gates
 # run one after another beside them, each into a file, and what they printed follows test-lean's
 # lines. The gates read the workspace's components; the tests only read copies of them.
@@ -220,7 +227,7 @@ factory-final-gate: ## typecheck, test, test-lean, and the gates at the paranoid
 	  $(MAKE) --no-print-directory test > "$$fast/test.log" 2>&1; echo $$? > "$$fast/test.status"; \
 	  out="$$fast"; beside=" (run beside test-lean)"; $(gates-of-frozen-components) > "$$fast/gates.log" 2>&1; } & \
 	fastpid=$$!; \
-	$(MAKE) --no-print-directory test-lean AREA=; lean=$$?; \
+	$(MAKE) --no-print-directory test-lean AREA= SHARD=; lean=$$?; \
 	wait $$fastpid; \
 	echo "=== typecheck (run beside test-lean) ==="; cat "$$fast/typecheck.log"; \
 	echo "=== test (run beside test-lean) ==="; cat "$$fast/test.log"; \

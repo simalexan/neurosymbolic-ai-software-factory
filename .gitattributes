@@ -16,3 +16,4 @@ workspace/factory/lean/** -text
 workspace/factory/audit/** -text
 workspace/factory/src/gate/lean/** -text
 frozen.sha256 -text
+workspace/factory/vendor/** -text

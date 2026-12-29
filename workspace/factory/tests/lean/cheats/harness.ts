@@ -50,10 +50,12 @@ const NO_SCAN = join(import.meta.dirname, "no-scan.ts");
 /**
  * How many gate runs of this process are in flight at once: of one file, or of the whole suite
  * when its files share one process. A gate run is one node process and the Lean processes it
- * starts, about one and a half processors' worth. Each run has its own tree, so the number
+ * starts: about one and a half processors' worth, and for a moment four leancheckers of up to
+ * 353 MB each (AT_ONCE in src/gate/kernel.ts). Half the processors and at most six keeps that
+ * below 9 GB when every run is at that point at once. Each run has its own tree, so the number
  * changes how long the suite takes and nothing else.
  */
-const JOBS = Math.max(2, Math.min(8, Math.floor((availableParallelism() * 2) / 3)));
+const JOBS = Math.max(2, Math.min(6, Math.floor(availableParallelism() / 2)));
 const GATE_TIMEOUT_MS = 540_000;
 
 // ---------------------------------------------------------------------------------------------
